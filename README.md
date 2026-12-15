@@ -12,6 +12,18 @@
 
 OpenSkydive 是一个基于 [Opensky](https://github.com/saadkamal/opensky) 二次开发的 macOS 桌面语音助手：悬浮条常驻屏幕顶部，说一句话（或直接输入），它就能看懂当前屏幕、打开/退出应用、点击控件、输入文字，并完成跨应用的多步操作。
 
+### 为什么做 OpenSkydive：给用不上 ChatGPT Skydive 的人一个开源选择
+
+OpenAI 的 **ChatGPT Skydive** 演示非常惊艳，但首发开放范围有限：目前仅在 macOS 版 ChatGPT 桌面应用中向 **ChatGPT Pro（Pro 100 / 200 / 500，且英国、欧洲经济区和瑞士以外的 Pro 用户）** 及全球 **Business Premium** 用户开放，免费版和 Plus 暂未开放，并且仍在逐步推出中；使用时还会占用你套餐内的 ChatGPT / Codex 共享额度，后台监听同样计入时长（详见 [官方介绍](https://openai.com/zh-Hans-CN/index/meet-skydive/) 与 [使用说明](https://learn.chatgpt.com/zh-Hans/docs/features/skydive)）。
+
+**OpenSkydive 就是为「用不上、等不及或不想被订阅限制」的人准备的开源替代方案**：
+
+- **不用等 Pro / Business Premium**：无需订阅 ChatGPT，也不占用 ChatGPT 额度；开源软件本身免费，你只为自己的模型和语音 API 按量付费，或接 Ollama 等本地模型做到 0 API 费用。
+- **为中文使用场景专门优化**：推荐豆包流式语音识别 + 本机应用名热词与误听纠正，DeepSeek 看屏，针对中文口语、国产 App 名和弹窗小按钮做了专门打磨。
+- **成本自己说了算**：模型可选便宜的 DeepSeek 等国产模型，也可选 Gemini / OpenRouter 等海外服务，每轮只带最新截图和最近 2 轮历史，不因后台挂着而持续扣订阅额度。
+- **选择权留在本机**：API Key 保存在你的电脑，模型供应商随时可换；MIT 开源，可改别名、热词、界面，也可自行扩展功能。
+- **更好用的日常悬浮条**：微信式对话气泡、个人记忆、失败后重试一次或手动接管、可拖动与贴边收起，不只是「炫技式的语音演示」。
+
 ### 功能亮点
 
 - **悬浮对话条**：微信式双向气泡，用户消息在右、OSD 回复在左，只显示最新 4 条；支持拖动、透明度循环（100% / 86% / 72%）和贴边收起为迷你胶囊。
@@ -141,6 +153,18 @@ OpenSkydive 遵循原项目 Opensky 的 MIT License；原版权声明保留在 `
 ## English
 
 OpenSkydive is a macOS desktop voice assistant built on top of [Opensky](https://github.com/saadkamal/opensky). A compact bar stays at the top of your screen: speak a sentence (or type it) and it reads the current screen, opens or quits apps, clicks controls, types text, and completes multi-step workflows across applications.
+
+### Why OpenSkydive: an open-source option for everyone left out of ChatGPT Skydive
+
+OpenAI's **ChatGPT Skydive** is impressive, but its initial rollout is limited: it is available in the macOS ChatGPT desktop app only to **ChatGPT Pro (Pro 100 / 200 / 500, outside the EEA, UK, and Switzerland)** and **Business Premium** members globally. Free and Plus users don't have it yet, and access is still rolling out gradually. It also draws from your shared ChatGPT / Codex usage allowance, including while it listens in the background (see the [official overview](https://openai.com/index/meet-skydive/) and [help docs](https://learn.chatgpt.com/docs/features/skydive)).
+
+**OpenSkydive is the open-source alternative for people who don't have access, don't want to wait, or don't want another subscription**:
+
+- **No Pro or Business Premium required**: No ChatGPT subscription and no ChatGPT quota. The open-source app is free; you pay only for the model and speech APIs you use, or connect a local Ollama model for zero API cost.
+- **Tuned for Chinese everyday use**: Recommended Doubao streaming speech recognition with a proper-noun catalog of installed app names and mishearing fixes, plus DeepSeek vision — refined for spoken Chinese, Chinese app names, and small dialog controls.
+- **Costs you control**: Choose affordable models such as DeepSeek or alternatives via Gemini / OpenRouter, with only the latest screenshot and last 2 turns of history sent per request — and no idle subscription quota burn while the app sits open.
+- **Choice stays on your machine**: API keys are stored locally and providers can be swapped at any time. MIT licensed and open source, so aliases, hotwords, UI, and features are yours to change.
+- **A floating bar built for daily use**: WeChat-style chat bubbles, personal memory, retry once / manual takeover on failure, drag-and-drop positioning, and edge collapse — not just a voice demo.
 
 ### Highlights
 
