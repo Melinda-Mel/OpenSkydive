@@ -281,54 +281,420 @@ const korean = {
   "Preparing OpenRouter…": "OpenRouter 연결 준비 중…",
   "Loading MiniCPM Live…": "MiniCPM Live 불러오는 중…",
 };
-function language(locale) {
-  return /^ko(?:[-_]|$)/i.test(locale || "") ? "ko" : "en";
-}
 
+const chinese = {
+  "Couldn’t match a control in the active window.":
+    "未能在当前窗口中找到匹配的控件。",
+  "No visible change. Check the result before continuing.":
+    "没有可见变化。继续前请检查结果。",
+  "Display changed. Ask again.": "显示已变化，请重新提问。",
+  Marked: "已标记",
+  "Share control names with the model": "向模型分享控件名称",
+  "OpenSkydive checks targets locally. This also sends active window labels and positions with screen requests. Labels may include private text you can’t see.":
+    "OpenSkydive 在本地核对目标。启用后还会随屏幕请求发送当前窗口的控件名称和位置，标签中可能包含你看不到的私密文字。",
+  "Review this action": "确认此操作",
+  "Allow once": "允许一次",
+  "Check the active app before continuing. Esc cancels.":
+    "继续前请确认当前应用，按 Esc 取消。",
+  Click: "点击",
+  "Double-click": "双击",
+  "Right-click": "右键点击",
+  "Record screen": "录制屏幕",
+  "Copy screenshot": "复制屏幕截图",
+  "Press keys": "按键",
+  "Type text": "输入文字",
+  "Replace the clipboard with a screenshot": "用截图替换剪贴板内容",
+  "‹ Back": "‹ 返回",
+  "Help me choose": "帮我选择",
+  "What would you like to use?": "你想用它做什么？",
+  "Live screen sharing": "实时屏幕共享",
+  "Gemini Live with a Google or OpenRouter key":
+    "使用 Google 或 OpenRouter 密钥的 Gemini Live",
+  "Quick commands with my ChatGPT plan": "用我的 ChatGPT 套餐执行快捷指令",
+  "Local Whisper for speech, ChatGPT for visual tasks":
+    "本地 Whisper 处理语音，ChatGPT 处理视觉任务",
+  "Keep speech and screenshots on this computer":
+    "语音和截图只保留在这台电脑上",
+  "Ollama or MonstarX Studio with local Whisper":
+    "Ollama 或 MonstarX Studio 搭配本地 Whisper",
+  "You can review everything before saving.": "保存前你可以检查所有设置。",
+  "Suggested setup": "推荐配置",
+  "Review setup": "检查配置",
+  "Checking your setup…": "正在检查配置…",
+  "API key found": "已找到 API 密钥",
+  "Add your {provider} API key on the next screen.":
+    "请在下一屏添加你的 {provider} API 密钥。",
+  "1.31 s to request a label in our changing-screen test.":
+    "在屏幕变化测试中，请求控件标签耗时 1.31 秒。",
+  "1.16 s to request a label in our changing-screen test.":
+    "在屏幕变化测试中，请求控件标签耗时 1.16 秒。",
+  "Sign in to ChatGPT on the next screen.": "请在下一屏登录 ChatGPT。",
+  "Whisper keeps audio here. ChatGPT receives text and screenshots for requests that need a model. Plan limits apply.":
+    "Whisper 在本地处理音频。需要模型的请求会把文字和截图发给 ChatGPT。受套餐额度限制。",
+  "No verified vision model found. Try this in a terminal, then refresh.":
+    "未找到可用的视觉模型。请在终端执行下方命令，然后刷新。",
+  "Load a vision model in Studio, enable its local API and refresh.":
+    "在 Studio 中加载视觉模型，开启本地 API 后刷新。",
+  "Speech and screenshots stay on this computer. Turn off Ollama cloud features for local use.":
+    "语音和截图只在这台电脑上处理。本地使用时请关闭 Ollama 云端功能。",
+  "Text only in this language. Change the language to use Whisper.":
+    "该语言仅支持文字。要使用语音，请更换语言或启用 Whisper。",
+  "Text only until you start local Whisper and refresh.":
+    "启动本地 Whisper 并刷新前仅支持文字。",
+  "1.14 s to point at a control in our screenshot test. Built-in commands skip the vision model.":
+    "在截图测试中指向控件耗时 1.14 秒。内置指令无需视觉模型。",
+  "With Whisper, a local scroll took 266 ms in our Mac test. Visual tasks take longer.":
+    "使用 Whisper 时，本地滚动在 Mac 测试中耗时 266 毫秒。视觉任务会更慢。",
+  "Couldn’t check this connection.": "无法检查这个连接。",
+  "Install a vision model, then refresh or enter its model ID.":
+    "请安装视觉模型，然后刷新或输入模型 ID。",
+  "Check for Updates…": "检查更新…",
+  "Check for Updates": "检查更新",
+  "Updates from GitHub": "从 GitHub 更新",
+  "Check GitHub daily for updates": "每天检查 GitHub 更新",
+  Language: "语言",
+  "Pointer tolerance": "指针容差",
+  "Sensitive · 5 px": "灵敏 · 5 像素",
+  "Standard · 10 px": "标准 · 10 像素",
+  "Controller · 16 px": "手柄 · 16 像素",
+  "Choose Controller for stick drift. Larger movements still pause OpenSkydive. Changes apply immediately.":
+    "使用手柄时如有摇杆漂移可选“手柄”档。更大的移动仍会暂停 OpenSkydive。更改立即生效。",
+  "Settings ↗": "去设置 ↗",
+  Restricted: "已受限",
+  "Allow voice commands. Optional for typing.": "允许语音指令，打字时可不用。",
+  "You can check access now. Choose a voice model or enable local speech to listen.":
+    "你可以现在检查权限。选择语音模型或启用本地语音后即可聆听。",
+  "Use local Whisper for voice": "使用本地 Whisper 处理语音",
+  "Run simple commands like “scroll down” on this computer. Other requests send text and a screenshot to ChatGPT. Requires a local Whisper server.":
+    "在本地运行“向下滚动”等简单指令。其他请求会把文字和截图发给 ChatGPT。需要本地 Whisper 服务。",
+  "OpenAI-compatible API": "OpenAI 兼容 API",
+  "Base URL": "接口地址（Base URL）",
+  "API key (optional)": "API 密钥（可选）",
+  "Use HTTPS or a local server. OpenSkydive adds /chat/completions.":
+    "使用 HTTPS 或本地服务器。OpenSkydive 会自动拼接 /chat/completions。",
+  "Saving a new URL clears the previous key and turns off automatic listening.":
+    "保存新地址会清除旧密钥并关闭自动聆听。",
+  "Save the new API URL first. You can then turn on automatic listening here.":
+    "请先保存新的 API 地址，然后再开启自动聆听。",
+  "Leave blank if no key is required": "不需要密钥可留空",
+  "Choose a model that accepts images and tool calls. Your server receives prompts and screenshots on demand. Whisper keeps microphone audio on this computer.":
+    "选择支持图片和工具调用的模型。你的服务器会按需接收提示词和截图。Whisper 将麦克风音频保留在本机。",
+  "Audio stays on this computer. If Whisper stops, you can still type. ChatGPT plan limits apply to model requests.":
+    "音频保留在本机。Whisper 停止时仍可打字。模型请求受 ChatGPT 套餐额度限制。",
+  "Use multilingual Whisper for speech. Older base.en installs only recognize English.":
+    "用多语言 Whisper 进行语音识别。旧版 base.en 只识别英文。",
+  "Applies to commands and replies. Voice support depends on the model.":
+    "用于指令和回复。语音支持取决于模型。",
+  "MiniCPM handles spoken language itself. This setting applies to built-in text commands.":
+    "MiniCPM 自行处理口语语言。此设置仅用于内置文字指令。",
+  "Text only. Whisper can’t transcribe {language}. To speak, choose a connection that supports it.":
+    "仅支持文字。Whisper 无法转写 {language}。如需语音，请选择支持该语言的连接方式。",
+  "Try ": "试试 ",
+  " or ": " 或 ",
+  "Allow Accessibility to click and type.": "允许“辅助功能”以执行点击和输入。",
+  "Standard apps only. Windows protects elevated windows.":
+    "仅支持普通应用。Windows 会保护管理员权限窗口。",
+  "Use Hyprland or an X11 session.": "请使用 Hyprland 或 X11 会话。",
+  "Hyprland tools found. Use one display.":
+    "已找到 Hyprland 工具。请使用单个显示器。",
+  "X11 input via xdotool.": "通过 xdotool 发送 X11 输入。",
+  "Install grim to capture your display.": "安装 grim 以捕获屏幕。",
+  "Drag to move OpenSkydive": "拖动以移动 OpenSkydive",
+  "Ask OpenSkydive…": "问问 OpenSkydive…",
+  Command: "指令",
+  Settings: "设置",
+  Stop: "停止",
+  "Start voice": "开始语音",
+  Dismiss: "关闭",
+  "Welcome to OpenSkydive": "欢迎使用 OpenSkydive",
+  "Set up your desktop assistant": "设置你的桌面助手",
+  "Close settings": "关闭设置",
+  Connection: "连接",
+  Permissions: "权限",
+  Preferences: "偏好设置",
+  Provider: "服务提供商",
+  "ChatGPT subscription · Codex": "ChatGPT 订阅 · Codex",
+  "On this computer": "本机",
+  "MiniCPM Live · Experimental": "MiniCPM Live · 实验性",
+  Refresh: "刷新",
+  "Local setup guide ↗": "本地配置指南 ↗",
+  "Sign in ↗": "登录 ↗",
+  "OpenAI API key": "OpenAI API 密钥",
+  "Get a key ↗": "获取密钥 ↗",
+  Remove: "移除",
+  Model: "模型",
+  "Custom model ID": "自定义模型 ID",
+  "Processing speed": "处理速度",
+  "Faster tiers use more of your ChatGPT allowance. They also shorten the pause for direct voice input to ChatGPT.":
+    "更快的档位会使用更多 ChatGPT 额度，也会缩短直接语音输入 ChatGPT 的等待时间。",
+  "Check access on this device. These tests keep the screen and microphone samples on your computer.":
+    "检查此设备上的权限。这些测试会把屏幕和麦克风样本保留在你的电脑上。",
+  "Desktop control": "桌面控制",
+  "Screen capture": "屏幕捕捉",
+  "Read the active screen to find controls.": "读取当前屏幕以定位控件。",
+  Microphone: "麦克风",
+  "Listen for spoken commands.": "聆听语音指令。",
+  "Check all permissions": "检查全部权限",
+  "Listen automatically on launch": "启动时自动聆听",
+  "Show OpenSkydive": "显示 OpenSkydive",
+  "Custom instructions": "自定义指令",
+  "How should OpenSkydive work with you?": "希望 OpenSkydive 如何配合你？",
+  "Slower mouse movement": "放慢鼠标移动",
+  "While working, OpenSkydive moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
+    "执行操作时，OpenSkydive 会缩到托盘。可用快捷键唤醒，或从托盘选择“停止”。",
+  "Local commands & shortcuts": "本地指令与快捷键",
+  "Try “open calculator”, “scroll down”, “press primary+a”, “type Hello”, “label Look here”, “screenshot” or “record 3”. Drag the logo to move the bar. Press Esc twice to stop and hide.":
+    "试试“打开计算器”“向下滚动”“press primary+a”“type Hello”“label Look here”“screenshot”或“record 3”。拖动 logo 可移动悬浮条。连按两次 Esc 可停止并隐藏。",
+  "Skip for now": "暂时跳过",
+  Continue: "继续",
+  "Local live": "本地实时",
+  "Uses your Codex sign-in and ChatGPT plan limits. Selected screen images and voice clips go to ChatGPT.":
+    "使用你的 Codex 登录状态和 ChatGPT 套餐额度。所选屏幕图像和语音片段会发送给 ChatGPT。",
+  "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.":
+    "OpenAI 的 Realtime 单独计费，与 ChatGPT 不同。聆听时，音频会和所选屏幕图像一起发送给 OpenAI。",
+  "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products.":
+    "聆听时，Google 会接收麦克风音频和主屏幕画面（每秒最多 1 帧），静音时也会接收。免费层数据可能被 Google 用于改进产品。",
+  "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha.":
+    "聆听时，OpenRouter 和 Google 会接收麦克风音频和主屏幕画面（每秒最多 1 帧），静音时也会接收。使用你的 OpenRouter 密钥和额度。实时功能为 Alpha 阶段。",
+  "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
+    "Gemini 4 Neon Fast 使用 Vercel 更贵的 Fast 档位。Vercel 和模型提供方会按需接收提示词和截图。语音使用本地 Whisper。",
+  "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.":
+    "OpenRouter 会从你的 API 账户计费。提示词、屏幕图像和语音片段可能发送给第三方模型提供方。",
+  "Choose a local vision model. Turn off Ollama cloud features. Whisper runs on this computer for voice commands.":
+    "选择本地视觉模型。请关闭 Ollama 云端功能。Whisper 在本机处理语音指令。",
+  "Load a vision model in MonstarX Studio, then refresh. Whisper handles spoken commands locally. No API key needed.":
+    "在 MonstarX Studio 中加载视觉模型，然后刷新。Whisper 在本地处理语音指令。无需 API 密钥。",
+  "While listening, MiniCPM receives your mic and a screen image every second, even in silence. It writes temporary files on this computer. Replies are read-only. Type built-in commands to act.":
+    "聆听时，MiniCPM 会接收你的麦克风和每秒一张屏幕画面，静音时也是如此。它会在本机写入临时文件。回复是只读的。输入内置指令可执行操作。",
+  "Automatic model": "自动选择模型",
+  "Start listening": "开始聆听",
+  "Save changes": "保存更改",
+  "Use text only": "仅使用文字",
+  Cancel: "取消",
+  "Use Codex settings": "使用 Codex 设置",
+  "Live audio + video": "实时音频 + 视频",
+  "Voice + screen": "语音 + 屏幕",
+  "Text + screen": "文字 + 屏幕",
+  "Starts streaming mic audio and screen images to the local MiniCPM server when OpenSkydive opens.":
+    "打开 OpenSkydive 后会向本地 MiniCPM 服务器传输麦克风音频和屏幕图像。",
+  "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed.":
+    "启动时打开麦克风。Whisper 在本地转写语音。所选视觉模型会按需接收文字和屏幕图像。",
+  "Opening OpenSkydive will stream your mic and primary screen to {provider} until you stop. API charges may apply.":
+    "打开 OpenSkydive 后会将麦克风音频和主屏幕画面传输给 {provider}，直到你停止。可能产生 API 费用。",
+  "OpenRouter and Google": "OpenRouter 和 Google",
+  "Starts streaming microphone audio to OpenAI when OpenSkydive opens.":
+    "打开 OpenSkydive 后会向 OpenAI 传输麦克风音频。",
+  "Starts the microphone when OpenSkydive opens. Spoken commands and screen images go to {provider}.":
+    "打开 OpenSkydive 后会打开麦克风。语音指令和屏幕图像会发送给 {provider}。",
+  " · Voice": " · 语音",
+  "Custom model…": "自定义模型…",
+  "Finish signing in in your browser…": "请在浏览器中完成登录…",
+  "Checking ChatGPT…": "正在检查 ChatGPT…",
+  "{provider} API key": "{provider} API 密钥",
+  "Using {variable}": "正在使用 {variable}",
+  "Saved in your key store": "已保存在你的密钥库",
+  "Paste your AI Gateway key": "粘贴你的 AI Gateway 密钥",
+  "Paste your Google AI Studio key": "粘贴你的 Google AI Studio 密钥",
+  "Checking local Whisper…": "正在检查本地 Whisper…",
+  "Loading vision models…": "正在加载视觉模型…",
+  "Whisper ready": "Whisper 已就绪",
+  "Whisper ready · Voice enabled": "Whisper 已就绪 · 已启用语音",
+  "Text only · Start Whisper to use voice": "仅文字 · 启动 Whisper 后可用语音",
+  "Couldn’t load the gateway catalog. Check the model ID or refresh.":
+    "无法加载网关模型列表。请检查模型 ID 或刷新。",
+  "Checking local services…": "正在检查本地服务…",
+  "Looking for models…": "正在查找模型…",
+  "Live server ready · On this computer": "实时服务器已就绪 · 在本机运行",
+  "No model connected": "未连接模型",
+  "Checking available models…": "正在检查可用模型…",
+  "No usable ChatGPT session detected. Enter a key above or select ChatGPT to sign in.":
+    "未检测到可用的 ChatGPT 会话。请在上方输入密钥，或选择 ChatGPT 登录。",
+  "Connected to ChatGPT": "已连接 ChatGPT",
+  "Sign in to load your models.": "登录以加载你的模型。",
+  "No available models": "没有可用模型",
+  "Could not load the OpenRouter catalog. Showing the default model.":
+    "无法加载 OpenRouter 模型列表，显示默认模型。",
+  "Key will be removed on save": "保存后将移除密钥",
+  Accessibility: "辅助功能",
+  "Read your screen to locate controls.": "读取屏幕以定位控件。",
+  "✓ Ready": "✓ 已就绪",
+  "Setup ↗": "去设置 ↗",
+  "Allow ↗": "允许 ↗",
+  Test: "测试",
+  Screen: "屏幕",
+  "{permission} access failed. {error}": "{permission}权限检查失败。{error}",
+  " After granting access, quit and reopen OpenSkydive.":
+    " 授权后请退出并重新打开 OpenSkydive。",
+  "OpenSkydive settings": "OpenSkydive 设置",
+  "Choose a connection, then check access.": "选择连接方式，然后检查权限。",
+  "Manage your connection and desktop access.": "管理连接和桌面访问权限。",
+  "Enter your {provider} API key or choose another connection.":
+    "请输入 {provider} API 密钥或选择其他连接方式。",
+  "Choose a model first.": "请先选择模型。",
+  "Run command": "执行指令",
+  "End voice": "结束语音",
+  "Sharing mic + screen": "正在共享麦克风和屏幕",
+  Listening: "聆听中",
+  Working: "处理中",
+  "Tray only": "仅托盘",
+  "Quit OpenSkydive": "退出 OpenSkydive",
+  "OpenSkydive · Sharing screen and microphone":
+    "OpenSkydive · 正在共享屏幕和麦克风",
+  "OpenSkydive · Listening": "OpenSkydive · 聆听中",
+  "OpenSkydive · Working": "OpenSkydive · 处理中",
+  "Listening…": "聆听中…",
+  Done: "完成",
+  "Screenshot copied": "截图已复制",
+  "Connecting to ChatGPT…": "正在连接 ChatGPT…",
+  "Connecting to Gemini Live…": "正在连接 Gemini Live…",
+  "Preparing OpenRouter…": "正在准备 OpenRouter…",
+  "Loading MiniCPM Live…": "正在加载 MiniCPM Live…",
+  "Reconnecting…": "正在重新连接…",
+  "Gemini Live · Google AI Studio": "Gemini Live · 谷歌 AI Studio",
+  "Gemini Live · OpenRouter": "Gemini Live · OpenRouter",
+  "OpenAI API · Realtime": "OpenAI API · 实时语音",
+  "OpenRouter API": "OpenRouter API",
+  "Vercel AI Gateway": "Vercel AI Gateway",
+  "MonstarX Studio": "MonstarX Studio",
+  Ollama: "Ollama",
+  "Local build · updates via rebuild": "本地构建 · 重新打包更新",
+  "Google Gemini": "谷歌 Gemini",
+  "DeepSeek V4.1 Flash understands the screen and executes actions. Voice runs on Doubao streaming ASR; only recognized text and screenshots go to DeepSeek. The local build has a built-in key.":
+    "DeepSeek V4.1 Flash 负责理解屏幕并执行动作；语音走豆包流式识别，只有识别出的文字和屏幕截图会发给 DeepSeek。本本地版本已内置密钥。",
+  "Connecting to DeepSeek…": "正在连接 DeepSeek…",
+  "Add your DeepSeek API key in Settings.": "请在设置中填写 DeepSeek 的 API Key。",
+  "Check your DeepSeek API key.": "请检查 DeepSeek API Key 是否正确。",
+  "DeepSeek needs more credits.": "DeepSeek 余额不足，请充值后再试。",
+  "DeepSeek rate limit reached. Try again shortly.":
+    "DeepSeek 请求过于频繁，请稍后再试。",
+  "No screen frame available.": "暂时拿不到屏幕画面，请重试。",
+  "No response from DeepSeek.": "DeepSeek 没有返回内容。",
+  "No answer from DeepSeek.": "DeepSeek 没有给出回复。",
+  "Invalid tool arguments from DeepSeek.": "DeepSeek 返回的动作参数无法解析。",
+  "Doubao speech recognition key is missing for voice.":
+    "缺少豆包语音识别密钥，无法使用语音。",
+  OpenAI: "OpenAI",
+  "Connected · {provider}": "已连接 · {provider}",
+  "Connection check: no API key saved": "连接检查：未保存 API 密钥",
+  "Connection check failed: {error}": "连接检查失败：{error}",
+  " Check your key or network in Settings.": " 请在设置中检查密钥或网络。",
+  You: "你",
+  Scroll: "滚动页面",
+  Wait: "等待",
+  "Click control #{ref}": "点击控件 #{ref}",
+  "Type “{text}”": "输入“{text}”",
+  "Press {keys}": "按键 {keys}",
+  "Open {name}": "打开 {name}",
+  "Quit {name}": "退出 {name}",
+  Label: "标记",
+  Highlight: "高亮",
+  "Thinking…": "正在思考…",
+  "Looking…": "正在查看屏幕…",
+  "Retry once": "重试一次",
+  "Take over": "手动接管",
+  Opacity: "透明度",
+  "Collapse to edge": "贴边收起",
+  Expand: "展开",
+  "Paused. You can take over manually.":
+    "已暂停自动操作，你可以直接手动接管。",
+  "Personal memory": "个人记忆",
+  "Nothing remembered yet": "还没有记住任何内容",
+  "Forget all": "忘记全部",
+  "No effect — the click may have missed, the target may be hidden, or the floating bar covered it.":
+    "没生效：可能点空了、没找到目标，或被窗口或悬浮条遮挡。",
+  "Target not found — the control may have moved or disappeared.":
+    "没找到目标：控件可能已移动或消失了。",
+  "The action was interrupted or could not be completed.":
+    "操作被打断或无法完成。",
+  "Drag to move OpenSkydive": "按住拖动 OpenSkydive",
+};
+function language(locale) {
+  if (/^ko(?:[-_]|$)/i.test(locale || "")) return "ko";
+  if (/^zh(?:[-_]|$)/i.test(locale || "")) return "zh";
+  return "en";
+}
+function dictFor(locale) {
+  return locale === "ko" ? korean : locale === "zh" ? chinese : null;
+}
+// Map either an English key or an already-translated value back to its key,
+// so switching Chinese/English can update the DOM in place.
+function baseKey(text) {
+  if (Object.hasOwn(korean, text) || Object.hasOwn(chinese, text)) return text;
+  for (const dict of [chinese, korean])
+    for (const [key, value] of Object.entries(dict))
+      if (value === text) return key;
+  return null;
+}
 function translate(locale, text, values = {}) {
   if (typeof text !== "string") return text;
-  const message =
-    locale === "ko" && Object.hasOwn(korean, text) ? korean[text] : text;
+  const dict = dictFor(locale);
+  const message = dict && Object.hasOwn(dict, text) ? dict[text] : text;
   return message.replace(/\{([a-z]+)\}/g, (token, key) =>
     Object.hasOwn(values, key) ? String(values[key]) : token,
   );
 }
-
+function localized(text, locale) {
+  const key = baseKey(text);
+  if (!key) return text;
+  const dict = dictFor(locale);
+  return dict && Object.hasOwn(dict, key) ? dict[key] : key;
+}
 // Runs once on the shipped HTML, before provider data or model replies arrive.
 // Text nodes are replaced without touching HTML, controls, or command values.
 function translateDocument(doc, locale) {
-  doc.documentElement.lang = locale;
-  if (locale !== "ko") return;
+  doc.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
+  if (locale !== "ko" && locale !== "zh" && locale !== "en") return;
   const nodes = doc.createTreeWalker(doc.body, 4);
   for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
     if (node.parentElement?.closest("script, style")) continue;
-    const key = node.data.trim().replace(/\s+/g, " ");
-    const value = translate(locale, key);
-    if (value !== key) node.data = value;
+    const trimmed = node.data.trim().replace(/\s+/g, " ");
+    if (!trimmed) continue;
+    const value = localized(trimmed, locale);
+    if (value !== trimmed) node.data = value;
   }
   const attrs = ["title", "aria-label", "placeholder", "label"];
   for (const element of doc.querySelectorAll(
     "[title], [aria-label], [placeholder], optgroup[label]",
   )) {
     for (const attr of attrs) {
-      if (element.hasAttribute(attr))
-        element.setAttribute(
-          attr,
-          translate(locale, element.getAttribute(attr)),
-        );
+      if (!element.hasAttribute(attr)) continue;
+      const current = element.getAttribute(attr);
+      const value = localized(current, locale);
+      if (value !== current) element.setAttribute(attr, value);
     }
   }
 }
 
-let uiLanguage = "en";
+let uiLanguage = "zh";
 function tr(text, values) {
   return translate(uiLanguage, text, values);
 }
-
+function uiLocale() {
+  return uiLanguage;
+}
+function updateLangButtons() {
+  const zh = uiLanguage === "zh";
+  for (const id of ["langBar", "langSettings"]) {
+    const button =
+      typeof document !== "undefined" && document.getElementById(id);
+    if (!button) continue;
+    button.textContent = zh ? "EN" : "中文";
+    button.title = zh ? "切换到英文" : "Switch to Chinese";
+    button.setAttribute("aria-label", button.title);
+  }
+}
 function setUiLanguage(locale) {
-  uiLanguage = language(locale);
+  uiLanguage = language(locale || "zh");
   translateDocument(document, uiLanguage);
+  updateLangButtons();
 }
 
 if (typeof module !== "undefined")
-  module.exports = { language, translate, translateDocument };
+  module.exports = {
+    language,
+    translate,
+    translateDocument,
+    tr,
+    uiLocale,
+    setUiLanguage,
+  };

@@ -12,11 +12,19 @@
   <body>
     <main>
       <form id="command">
+        <span id="grip" aria-hidden="true" title="拖动移动">
+          <svg viewBox="0 0 10 16" aria-hidden="true">
+            <circle cx="2.5" cy="3" r="1.15" /><circle cx="7.5" cy="3" r="1.15" />
+            <circle cx="2.5" cy="8" r="1.15" /><circle cx="7.5" cy="8" r="1.15" />
+            <circle cx="2.5" cy="13" r="1.15" /><circle cx="7.5" cy="13" r="1.15" />
+          </svg>
+        </span>
         <img
-          src="../assets/icon.svg"
-          width="26"
+          class="brand"
+          src="../assets/icon.png"
+          width="28"
           alt="OpenSkydive"
-          title="Drag to move OpenSkydive"
+          title="拖动移动 OpenSkydive"
         />
         <div id="entry">
           <input
@@ -29,8 +37,40 @@
           <div id="identity" hidden>
             <span id="dot"></span><span id="activeModel"></span
             ><span id="state" role="status"></span>
+            <span id="barTools">
+              <button
+                type="button"
+                id="opacity"
+                title="半透明"
+                aria-label="半透明"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="collapse"
+                title="贴边收起"
+                aria-label="贴边收起"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h13m-5-5 5 5-5 5" />
+                </svg>
+              </button>
+            </span>
           </div>
         </div>
+        <button
+          type="button"
+          id="langBar"
+          class="langToggle"
+          title="切换到英文"
+          aria-label="切换到英文"
+        >
+          EN
+        </button>
         <button type="button" id="gear" title="Settings" aria-label="Settings">
           <svg viewBox="0 0 24 24">
             <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
@@ -60,16 +100,35 @@
         </button>
       </form>
       <section id="response" hidden>
-        <div role="status" id="answer" dir="auto"></div>
+        <div id="transcript">
+          <div id="feed" role="log" aria-live="polite"></div>
+          <div id="notice" role="status" aria-live="polite" hidden></div>
+          <div id="feedback" hidden>
+            <span id="feedbackText"></span>
+            <span id="feedbackActions">
+              <button type="button" id="retryCmd">重试一次</button>
+              <button type="button" id="takeover">手动接管</button>
+            </span>
+          </div>
+        </div>
         <button id="dismiss" title="Dismiss">×</button>
       </section>
       <form id="settings" hidden>
         <header>
-          <img src="../assets/icon.svg" width="36" alt="" />
+          <img src="../assets/icon.png" width="36" alt="" />
           <div>
             <strong id="title">Welcome to OpenSkydive</strong
             ><small id="subtitle">Set up your desktop assistant</small>
           </div>
+          <button
+            type="button"
+            id="langSettings"
+            class="langToggle"
+            title="切换到英文"
+            aria-label="切换到英文"
+          >
+            EN
+          </button>
           <button type="button" id="back" aria-label="Close settings">×</button>
         </header>
         <nav id="settingsTabs">
@@ -123,6 +182,7 @@
           </div>
           <select id="provider">
             <option value="chatgpt">ChatGPT subscription · Codex</option>
+            <option value="deepseek">DeepSeek · V4.1 Flash</option>
             <option value="gemini">Gemini Live · Google AI Studio</option>
             <option value="routerlive">Gemini Live · OpenRouter</option>
             <option value="api">OpenAI API · Realtime</option>

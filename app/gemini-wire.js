@@ -69,7 +69,7 @@ function google(key, model, preferences) {
     ],
     results: (calls, data, finished = false) => {
       if (finished) for (const call of calls) call.scheduling = "SILENT";
-      else
+      else if (data)
         calls.at(-1).parts = [{ inlineData: { mimeType: "image/jpeg", data } }];
       return [{ toolResponse: { functionResponses: calls } }];
     },

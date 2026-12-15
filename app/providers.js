@@ -1,6 +1,12 @@
 const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
+let localKeys = {};
+try {
+  localKeys = require("./local-keys");
+} catch {
+  // No local key file in this build.
+}
 const names = {
   api: "OpenAI",
   vercel: "Vercel AI Gateway",
@@ -8,6 +14,7 @@ const names = {
   openrouter: "OpenRouter",
   routerlive: "OpenRouter",
   gemini: "Google Gemini",
+  deepseek: "DeepSeek",
 };
 const slots = {
   api: "secret",
@@ -16,6 +23,7 @@ const slots = {
   openrouter: "routerSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
+  deepseek: "deepseekSecret",
 };
 const variables = {
   api: "OPENAI_API_KEY",
@@ -24,6 +32,7 @@ const variables = {
   openrouter: "OPENROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
+  deepseek: "DEEPSEEK_API_KEY",
 };
 const liveModels = {
   gemini: ["gemini-4-live", "gemini-3.8-live"],
@@ -36,6 +45,7 @@ const defaults = {
   openrouter: "google/gemini-4-neon",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
+  deepseek: "deepseek-flash",
   ollama: "qwen3-vl:2b-instruct",
   studio: "",
   minicpm: "MiniCPM-o 4.5",
@@ -44,7 +54,7 @@ const defaults = {
 
 // Keep an explicit choice, including a subscription or local model, across launches.
 function availableKey(config, env = process.env) {
-  return ["gemini", "api", "openrouter", "vercel"].find(
+  return ["deepseek", "gemini", "api", "openrouter", "vercel"].find(
     (id) => env[variables[id]] || config[slots[id]],
   );
 }
@@ -79,7 +89,7 @@ function credentials(config, env = process.env) {
     Object.keys(slots).map((id) => [
       id,
       {
-        saved: Boolean(config[slots[id]]),
+        saved: Boolean(config[slots[id]] || localKeys[id]),
         env: activeVariable(id, config, env),
       },
     ]),
@@ -92,15 +102,19 @@ function readKey(id, config, storage, env = process.env) {
   const variable = activeVariable(id, config, env);
   if (variable) return env[variable];
   const value = config[slots[id]];
-  if (!value) return "";
-  let secret;
-  try {
-    secret = storage.decryptString(Buffer.from(value, "base64"));
-  } catch {
-    // A key encrypted under another build's Keychain entry (for example after
-    // the app was renamed) cannot be read. Treat it as missing so the user
-    // can enter it again instead of failing every request.
-    return "";
+  let secret = "";
+  if (value) {
+    try {
+      secret = storage.decryptString(Buffer.from(value, "base64"));
+    } catch {
+      // A key encrypted under another build's Keychain entry (for example
+      // after the app was renamed) cannot be read; fall back to the local key.
+      secret = "";
+    }
+  }
+  if (!secret) {
+    // Keys baked into a local build act as the permanent fallback.
+    return id === "custom" ? "" : localKeys[id] || "";
   }
   if (id !== "custom") return secret;
   // Also check at use time in case the preferences file was edited directly.
@@ -185,7 +199,13 @@ function saveConfig(config, prefs, storage, env = process.env) {
       const secret = id === "custom" ? next.customBaseUrl + "\n" + key : key;
       next[slot] = storage.encryptString(secret).toString("base64");
     }
-    if (id !== "custom" && !env[variables[id]] && !next[slot] && !remove)
+    if (
+      id !== "custom" &&
+      !env[variables[id]] &&
+      !next[slot] &&
+      !remove &&
+      !localKeys[id]
+    )
       throw Error("Enter your " + names[id] + " API key.");
     if (remove && !key) next.autoListen = false;
   }
@@ -224,7 +244,11 @@ function routerModels(data) {
       (a, b) => Number(b.audio) - Number(a.audio) || a.id.localeCompare(b.id),
     );
 }
+function localKey(id) {
+  return localKeys[id] || "";
+}
 module.exports = {
+  localKey,
   availableKey,
   modelSettings,
   credentials,

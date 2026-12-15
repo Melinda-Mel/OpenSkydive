@@ -6,9 +6,21 @@ contextBridge.exposeInMainWorld("sky", {
   },
   send: (name, ...args) => {
     if (
-      ["resize", "stop", "hide", "result", "audio", "command", "warm"].includes(
-        name,
-      )
+      [
+        "resize",
+        "stop",
+        "hide",
+        "interrupt",
+        "retry",
+        "takeover",
+        "collapse",
+        "barOpacity",
+        "newConversation",
+        "result",
+        "audio",
+        "command",
+        "warm",
+      ].includes(name)
     )
       ipc.send(name, ...args);
   },
@@ -18,6 +30,8 @@ contextBridge.exposeInMainWorld("sky", {
         "voice",
         "save",
         "settings",
+        "savedKey",
+        "uiLanguage",
         "checkUpdates",
         "automaticUpdates",
         "pointerMode",

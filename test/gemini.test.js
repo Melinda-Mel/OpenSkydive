@@ -389,6 +389,36 @@ test("Google refreshes only an idle session and ignores old socket messages", as
   ws.message({ toolCall: { functionCalls: [call] } });
   assert.deepEqual(actions, []);
 });
+test("action failures go back to the model instead of closing the voice session", async (t) => {
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      throw Error("Paused · The target changed. Ask again.");
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("play video");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(ws.readyState, 1);
+  assert.deepEqual(errors, []);
+  const response = ws.sent.at(-1).toolResponse.functionResponses[0];
+  assert.equal(response.id, "one");
+  assert.match(response.response.output, /Action failed.*target changed/);
+});
+test("user takeover ends the turn without closing the microphone session", async (t) => {
+  const { bot, answers, errors } = setup(t, "gemini", {
+    act: async () => {
+      throw Error("Paused · You took control");
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("do it");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(ws.readyState, 1);
+  assert.deepEqual(errors, []);
+  assert.match(answers.at(-1), /took control/);
+});
 test("connection errors never echo upstream data or API keys", async (t) => {
   const { bot } = setup(t);
   const p = bot.voiceReady();

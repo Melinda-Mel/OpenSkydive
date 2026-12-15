@@ -330,8 +330,8 @@ test("an unreadable keychain secret counts as missing instead of throwing", () =
   };
   assert.equal(
     readKey(
-      "gemini",
-      { geminiSecret: Buffer.from("old").toString("base64") },
+      "api",
+      { secret: Buffer.from("old").toString("base64") },
       storage,
       {},
     ),

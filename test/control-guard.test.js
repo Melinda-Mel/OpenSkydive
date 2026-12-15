@@ -126,7 +126,8 @@ test("local detection starts with no wait for the helper, labels are optional", 
     snapshot: () => new Promise((resolve) => (release = resolve)),
   });
   assert.equal(await guard.observe("before"), "");
-  release(view(button));
+  // No snapshot is started when control labels are not shared.
+  assert.equal(release, undefined);
   const hint = guard.observe("before", true);
   release(view(button));
   assert.match(await hint, /Search/);
@@ -134,6 +135,53 @@ test("local detection starts with no wait for the helper, labels are optional", 
   guard.reset();
   release(view(button));
   assert.equal(await stale, "");
+});
+test("trusted guard skips snapshots, approvals and pre-click frame reads", async () => {
+  let snapshots = 0,
+    reads = 0,
+    asks = 0;
+  const guard = new Guard({
+    trusted: true,
+    bounds: () => bounds,
+    access: new Access(
+      {
+        snapshot: () => {
+          snapshots++;
+          return view(button);
+        },
+      },
+      120,
+    ),
+    read: async () => {
+      reads++;
+      return reads === 1 ? "after" : "again";
+    },
+    patchMatches: () => {
+      throw Error("patch should not be compared");
+    },
+    approve: async () => {
+      asks++;
+      return true;
+    },
+    showLabel() {},
+    delay: noop,
+  });
+  await guard.observe("before", false);
+  const before = await guard.before(click, noop);
+  assert.deepEqual(before, {});
+  assert.equal(snapshots, 0);
+  assert.equal(reads, 0);
+  await guard.recheck(before, click);
+  assert.equal(reads, 0);
+  assert.match(await guard.after(click, false), /screen changed/);
+  assert.equal(reads, 1);
+  assert.equal(asks, 0);
+  // Clicking by control number still resolves its center lazily.
+  await guard.observe("after", false);
+  const resolved = await guard.before({ action: "click", ref: 1 }, noop);
+  assert.equal(snapshots, 1);
+  assert.equal(resolved.step.x, 500);
+  assert.equal(resolved.step.y, 500);
 });
 test("exact local pointing rechecks identity and never presses a button", async () => {
   const { guard, events } = setup();
@@ -307,7 +355,7 @@ test("a listed control number resolves to that control's center and cannot be fo
     );
   }
 });
-test("a dock app icon click is like open and skips review, desktop icons do not", async () => {
+test("dock and desktop icons skip review; other buttons still require it", async () => {
   const dock = { ...button, role: "dockitem", name: "Finder" };
   const { guard, events } = setup({
     snapshot: () => view(dock),
@@ -326,9 +374,27 @@ test("a dock app icon click is like open and skips review, desktop icons do not"
 
   const desk = { ...button, role: "desktopicon", name: "DeepSeek" };
   assert(
-    needsReview(
+    !needsReview(
       { ...click, action: "double_click" },
       { ...desk, x: 500, y: 500 },
     ),
   );
+});
+
+test("trusted click snaps a near miss onto the nearest small control", async () => {
+  let reads = 0;
+  const guard = new Guard({
+    trusted: true,
+    bounds: () => bounds,
+    access: new Access({ snapshot: () => view(button) }, 120),
+    read: async () => (reads++ === 0 ? "before" : "after"),
+    patchMatches: () => true,
+    approve: async () => true,
+    showLabel() {},
+    delay: noop,
+  });
+  await guard.observe("before", true);
+  // x=552 is just outside the button's right edge (541.7) but within the snap margin.
+  const result = await guard.before({ action: "click", x: 552, y: 500 }, noop);
+  assert.deepEqual(result.step, { action: "click", x: 500, y: 500 });
 });

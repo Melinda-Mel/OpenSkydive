@@ -2,6 +2,7 @@ const names = {
   chatgpt: "ChatGPT",
   api: "OpenAI",
   gemini: "Google Gemini",
+  deepseek: "DeepSeek",
   routerlive: "OpenRouter",
   openrouter: "OpenRouter",
   vercel: "Vercel AI Gateway",
@@ -16,6 +17,9 @@ const descriptions = {
   api: "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.",
   gemini:
     "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products.",
+  deepseek: tr(
+    "DeepSeek V4.1 Flash understands the screen and executes actions. Voice runs on Doubao streaming ASR; only recognized text and screenshots go to DeepSeek. The local build has a built-in key.",
+  ),
   routerlive:
     "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha.",
   vercel:
@@ -58,6 +62,7 @@ const canSpeak = () =>
     ? localSpeech && choices.some((m) => m.id === modelId())
     : choices.some((m) => m.id === modelId() && m.audio) ||
       selected() === "api" ||
+      selected() === "deepseek" ||
       (["ollama", "vercel", "custom"].includes(selected()) && localSpeech));
 
 function loadLanguages() {
@@ -374,9 +379,18 @@ async function loadProvider(login = false, detect = false, refresh = false) {
               ? "sk-or-…"
               : "sk-…";
     $("remove").hidden = !cred.saved || !!cred.env;
+    if (cred.saved && !cred.env) {
+      const savedKey = await sky.invoke("savedKey", id);
+      if (ticket !== generation) return;
+      $("key").value = savedKey || "";
+    }
   }
   if (prefs.liveModels[id]) {
     populate(prefs.liveModels[id].map((id) => ({ id, audio: true })));
+    return;
+  }
+  if (id === "deepseek") {
+    populate([{ id: prefs.models.deepseek || "deepseek-flash" }], true);
     return;
   }
   if (id === "api") {
@@ -631,7 +645,8 @@ function closeSettings() {
   input.focus();
 }
 async function openSettings(saved, reconnect = false) {
-  sky.send("stop");
+  // Keep an active listening session alive unless the user pressed the mic.
+  if (!voice) sky.send("stop");
   prefs = saved || (await sky.invoke("settings"));
   tested.clear();
   first = !prefs.onboarded;

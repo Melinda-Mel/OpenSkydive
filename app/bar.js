@@ -1,13 +1,19 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const defaultPrompt = input.placeholder;
+const promptHints = {
+  "zh-Hans": "OpenSkydive",
+  zh: "OpenSkydive",
+  "zh-Hant": "OpenSkydive",
+};
 let wording;
 function applyLanguage(settings) {
   const entry = settings.languages.find((l) => l.id === settings.language);
   wording = entry?.status;
-  input.lang = $("answer").lang = entry?.id || "";
-  input.placeholder =
-    entry?.examples && entry.id !== "en"
+  input.lang = $("feed").lang = entry?.id || "";
+  input.placeholder = promptHints[entry?.id]
+    ? promptHints[entry.id]
+    : entry?.examples && entry.id !== "en"
       ? "“" + entry.examples[0] + "”"
       : tr(defaultPrompt);
   refresh();
@@ -33,13 +39,196 @@ function resizeBar() {
 }
 new ResizeObserver(resizeBar).observe(panel);
 
-// The live state already has a dedicated line. Avoid opening an answer
-// panel for a second copy of "Listening" on every quiet turn.
-let listeningMessage = false;
-function syncResponse() {
-  $("response").hidden =
-    !$("answer").textContent ||
-    (listeningMessage && voice && !$("identity").hidden);
+// The floating page keeps a short conversation log: what was heard, what
+// actions ran, and the assistant's reply. It stays visible between commands.
+const feed = $("feed");
+const notice = $("notice");
+const feedback = $("feedback");
+let liveUser = null;
+let turn = null;
+const STUCK_TEXT = {
+  nochange:
+    "No effect — the click may have missed, the target may be hidden, or the floating bar covered it.",
+  missing: "Target not found — the control may have moved or disappeared.",
+  blocked: "The action was interrupted or could not be completed.",
+};
+function hideFeedback() {
+  feedback.hidden = true;
+  $("feedbackText").textContent = "";
+}
+function showFeedback(data) {
+  if (!data) {
+    hideFeedback();
+    return;
+  }
+  const reason = STUCK_TEXT[data.reason] || STUCK_TEXT.nochange;
+  $("feedbackText").textContent =
+    tr(reason) + (data.step ? "（" + data.step + "）" : "");
+  $("retryCmd").textContent = tr("Retry once");
+  $("takeover").textContent = tr("Take over");
+  feedback.hidden = false;
+  showResponse();
+  scrollFeed();
+}
+function showResponse() {
+  $("response").hidden = !feed.childElementCount && notice.hidden;
+}
+function scrollFeed() {
+  feed.scrollTop = feed.scrollHeight;
+}
+function mountTurn(current) {
+  if (!current.el.parentNode) feed.append(current.el);
+}
+// Only the latest four chat bubbles stay in view; older turns slide away.
+const MAX_ENTRIES = 4;
+function trimFeed() {
+  while (feed.querySelectorAll(".entry").length > MAX_ENTRIES) {
+    const first = feed.firstElementChild;
+    if (!first) break;
+    first.remove();
+  }
+}
+function newTurn() {
+  hideFeedback();
+  const el = document.createElement("div");
+  el.className = "turn";
+  turn = { el, actions: null, replyEl: null, replyText: "", done: false };
+  return turn;
+}
+function ensureTurn() {
+  return !turn || turn.done ? newTurn() : turn;
+}
+function addEntry(cls, whoText, bodyText = "") {
+  const current = ensureTurn();
+  const row = document.createElement("div");
+  row.className = "entry " + cls;
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = whoText;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  const body = document.createElement("span");
+  body.className = "text";
+  body.dir = "auto";
+  body.textContent = bodyText;
+  bubble.append(body);
+  const avatar = document.createElement("span");
+  avatar.className = "avatar";
+  avatar.title = whoText;
+  const content = document.createElement("div");
+  content.className = "content";
+  content.append(who, bubble);
+  if (cls === "user") {
+    avatar.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg>';
+    row.append(content, avatar);
+  } else {
+    const img = document.createElement("img");
+    img.src = "../assets/osd.png";
+    img.alt = "";
+    img.width = 22;
+    img.height = 22;
+    avatar.append(img);
+    row.append(avatar, content);
+  }
+  current.el.append(row);
+  mountTurn(current);
+  trimFeed();
+  scrollFeed();
+  showResponse();
+  return body;
+}
+function heard(text) {
+  const value = String(text ?? "");
+  if (!liveUser) {
+    hideFeedback();
+    newTurn();
+    liveUser = addEntry("user", tr("You"));
+  }
+  liveUser.textContent = value;
+  scrollFeed();
+}
+function action(label) {
+  if (!label) return;
+  liveUser = null;
+  const current = ensureTurn();
+  if (!current.actions) {
+    current.actions = document.createElement("div");
+    current.actions.className = "actions";
+    current.el.append(current.actions);
+    mountTurn(current);
+  }
+  const chip = document.createElement("span");
+  chip.className = "action";
+  chip.textContent = label;
+  current.actions.append(chip);
+  trimFeed();
+  scrollFeed();
+  showResponse();
+}
+// Some models leak an internal thought checklist as Markdown blockquotes
+// ("> The user wants…"). Keep those lines out of the visible transcript.
+function cleanReply(text) {
+  const raw = String(text ?? "");
+  if (!raw) return "";
+  return raw
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*[>＞›]/.test(line))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+function reply(text) {
+  const value = cleanReply(text);
+  if (!value && !turn?.replyEl) return;
+  liveUser = null;
+  const current = ensureTurn();
+  if (!current.replyEl) {
+    current.replyEl = addEntry("assistant", "OSD");
+  }
+  current.replyText = value;
+  current.replyEl.textContent = value;
+  current.replyEl.parentElement.classList.add("live");
+  scrollFeed();
+  showResponse();
+}
+function isOperational(text) {
+  const value = String(text || "").trim();
+  if (!value) return true;
+  return (
+    value === "Done" ||
+    value === "Listening…" ||
+    value === tr("Done") ||
+    value === tr("Listening…") ||
+    value === tr("Thinking…") ||
+    value === tr("Looking…") ||
+    value === tr("Connecting to Gemini Live…") ||
+    value === tr("Reconnecting…")
+  );
+}
+function replyDone(text) {
+  const value = cleanReply(text);
+  const current = turn;
+  if (!current?.replyEl) return;
+  if (value && !isOperational(value)) {
+    current.replyEl.textContent = value;
+    current.replyText = value;
+  }
+  current.replyEl.parentElement.classList.remove("live");
+  current.done = true;
+  if (!value || value === current.replyText.trim() || isOperational(value)) {
+    notice.hidden = true;
+    notice.textContent = "";
+  }
+}
+function clearConversation() {
+  feed.textContent = "";
+  notice.hidden = true;
+  notice.textContent = "";
+  hideFeedback();
+  liveUser = null;
+  turn = null;
+  showResponse();
 }
 function refresh() {
   const text = !!input.value.trim();
@@ -60,18 +249,28 @@ function refresh() {
       ? wording?.working || tr("Working")
       : "";
   $("identity").classList.toggle("listening", voice);
-  syncResponse();
 }
 function status(text) {
-  listeningMessage = text === "Listening…" || text === tr("Listening…");
-  $("answer").textContent =
-    wording && text === "Listening…"
-      ? wording.listening + "…"
-      : wording && text === "Done"
-        ? wording.done
-        : text;
-  syncResponse();
-  $("answer").scrollTop = $("answer").scrollHeight;
+  const display = cleanReply(text);
+  const listening = text === "Listening…" || text === tr("Listening…");
+  const current = turn;
+  const sameReply =
+    current?.replyEl &&
+    display &&
+    display ===
+      String(current.replyText || current.replyEl.textContent || "").trim();
+  const quiet =
+    !display ||
+    listening ||
+    sameReply ||
+    display === "Done" ||
+    display === tr("Done");
+  notice.hidden = quiet;
+  notice.textContent = quiet ? "" : tr(display);
+  if (!quiet) {
+    showResponse();
+    scrollFeed();
+  } else showResponse();
 }
 function fail(e) {
   status(
@@ -82,7 +281,47 @@ input.oninput = () => {
   refresh();
   if (input.value.length === 1 && $("settings").hidden) sky.send("warm");
 };
-$("dismiss").onclick = () => status("");
+$("dismiss").onclick = () => {
+  clearConversation();
+  // Closing the transcript starts a fresh conversation; personal memory
+  // stays, so the assistant still remembers durable preferences.
+  sky.send("newConversation");
+};
+$("retryCmd").onclick = () => {
+  hideFeedback();
+  sky.send("retry");
+};
+$("takeover").onclick = () => {
+  hideFeedback();
+  sky.send("takeover");
+};
+function setCollapsedUi(on) {
+  document.body.classList.toggle("collapsed", !!on);
+  const button = $("collapse");
+  if (!button) return;
+  button.title = button.getAttribute("aria-label") = tr(
+    on ? "Expand" : "Collapse to edge",
+  );
+}
+function expandIfCollapsed() {
+  if (!document.body.classList.contains("collapsed")) return;
+  setCollapsedUi(false);
+  sky.send("collapse", false);
+}
+$("collapse").onclick = () => {
+  const next = !document.body.classList.contains("collapsed");
+  setCollapsedUi(next);
+  sky.send("collapse", next);
+};
+const OPACITIES = [1, 0.86, 0.72];
+let opacityIndex = 0;
+$("opacity").onclick = () => {
+  opacityIndex = (opacityIndex + 1) % OPACITIES.length;
+  const value = OPACITIES[opacityIndex];
+  sky.send("barOpacity", value);
+  const label = tr("Opacity") + " " + Math.round(value * 100) + "%";
+  $("opacity").title = $("opacity").getAttribute("aria-label") = label;
+};
 function release() {
   version++;
   if (recorder?.state === "recording") recorder.stop();
@@ -99,6 +338,7 @@ function reset() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   voice = busy = false;
+  clearConversation();
   refresh();
 }
 async function startVoice(automatic) {
@@ -107,6 +347,7 @@ async function startVoice(automatic) {
   if (v !== version || !session) return;
   voice = true;
   refresh();
+  expandIfCollapsed();
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
@@ -115,9 +356,6 @@ async function startVoice(automatic) {
     return;
   }
   stream = mic;
-  stream.getAudioTracks()[0].onended = () => {
-    if (stream === mic) sky.send("stop");
-  };
   context = new AudioContext({ sampleRate: session.rate || 24000 });
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
@@ -125,10 +363,35 @@ async function startVoice(automatic) {
   processor.port.onmessage = (e) => {
     if (voice && v === version) sky.send("audio", e.data);
   };
-  context
-    .createMediaStreamSource(stream)
-    .connect(processor)
-    .connect(context.destination);
+  const attach = (source) => {
+    stream = source;
+    source.getAudioTracks()[0].onended = () => {
+      if (stream !== source || v !== version || !voice) return;
+      // The OS can briefly end the microphone track (device switch, call,
+      // sleep). Re-acquire it instead of stopping the voice session.
+      setTimeout(async () => {
+        if (v !== version || !voice) return;
+        try {
+          const next = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true,
+            },
+          });
+          if (v !== version || !voice) {
+            next.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          attach(next);
+          context.createMediaStreamSource(next).connect(processor);
+        } catch {}
+      }, 300);
+    };
+    context.createMediaStreamSource(source).connect(processor);
+  };
+  attach(mic);
+  processor.connect(context.destination);
   await context.resume();
   if (v === version && session.capture) await capture();
 }
@@ -154,8 +417,12 @@ async function beginVoice(automatic = false) {
     // Stop can close the AudioContext while addModule is still loading.
     // A cancelled start must never shut down the next recording.
     if (requested !== version) return;
-    sky.send("stop");
+    // Never stop automatically. Report the error and retry until the user
+    // presses the microphone/stop control or changes settings.
     setTimeout(() => fail(e), 60);
+    setTimeout(() => {
+      if (requested === version) beginVoice(automatic);
+    }, 2500);
   }
 }
 $("stop").onclick = () => sky.send("stop");
@@ -163,6 +430,9 @@ document.onkeydown = (e) => {
   if (e.isComposing) return;
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
+    // While listening, Esc interrupts the current spoken turn but must not
+    // hide the floating bar; only the hide shortcut/user action does that.
+    else if (voice || busy) sky.send("interrupt");
     else sky.send("hide");
   }
 };
@@ -180,7 +450,12 @@ function capture() {
     }
     display = s;
     s.getVideoTracks()[0].onended = () => {
-      if (s === display) sky.send("stop");
+      // Screen capture can end (display sleep, permission change). Keep the
+      // voice session alive; the next frame request re-acquires the screen.
+      if (s === display) {
+        display = null;
+        opening = null;
+      }
     };
     video.srcObject = s;
     await video.play();
@@ -245,6 +520,24 @@ sky.on("ui", async (name, data) => {
     case "status":
       status(data);
       break;
+    case "heard":
+      heard(data);
+      break;
+    case "action":
+      action(data);
+      break;
+    case "reply":
+      reply(data);
+      break;
+    case "replyDone":
+      replyDone(data);
+      break;
+    case "stuck":
+      showFeedback(data);
+      break;
+    case "collapsed":
+      setCollapsedUi(!!data);
+      break;
     case "busy":
       busy = data;
       refresh();
@@ -267,3 +560,26 @@ sky.on("ui", async (name, data) => {
   }
 });
 input.focus();
+
+async function switchUiLanguage() {
+  const next = uiLocale() === "zh" ? "en" : "zh";
+  try {
+    await sky.invoke("uiLanguage", next);
+  } catch {}
+  setUiLanguage(next);
+  if (typeof prefs !== "undefined" && prefs) {
+    prefs.locale = next;
+    if (!$("settings").hidden) {
+      await openSettings(prefs);
+    } else if (typeof applyLanguage === "function") {
+      applyLanguage(prefs);
+      if (typeof displayModel === "function")
+        displayModel(prefs.provider, prefs.models?.[prefs.provider]);
+      refresh();
+    }
+  }
+}
+for (const id of ["langBar", "langSettings"]) {
+  const button = document.getElementById(id);
+  if (button) button.onclick = switchUiLanguage;
+}

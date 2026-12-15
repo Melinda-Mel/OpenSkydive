@@ -30,6 +30,21 @@ function registerPrograms(extra) {
     programs[key] = pair;
     appNames.push(key);
   }
+  // Keep the model's tool description in sync with every installed app and
+  // alias so it knows the exact names the user can say.
+  // Keep the model-facing list concise: bundle ids and invisible/very long
+  // helper names still resolve at runtime, but only readable app names are
+  // listed so the model can reliably pick "豆包", "Chrome" and similar.
+  const readable = appNames.filter(
+    (name) =>
+      name.length <= 24 &&
+      !/^[a-z0-9]+(?:\.[a-z0-9-]+)+$/i.test(name) &&
+      !/[\u200b-\u200f\u202a-\u202e]/.test(name),
+  );
+  tool.parameters.properties.steps.items.properties.text.description =
+    "Literal typing, label, shortcut or app name. Installed apps you can open: " +
+    readable.slice(0, 240).join(", ") +
+    ". Any other installed app name also works.";
 }
 const appNames = [...Object.keys(programs), ...folders];
 // Every desktop driver accepts these chords.
@@ -104,6 +119,7 @@ class LocalCommands {
 }
 const actions = [
   "open",
+  "quit",
   "move",
   "click",
   "double_click",
@@ -118,7 +134,13 @@ const actions = [
   "record",
   "wait",
 ];
-const number = { type: "number", minimum: 0, maximum: 1000 };
+const number = {
+  type: "number",
+  minimum: 0,
+  maximum: 1000,
+  description:
+    "Normalized 0–1000 position on the primary display. For scroll, set x,y inside the content pane to scroll (not on the floating bar, title bar or toolbar).",
+};
 const maxSteps = 8;
 const tool = {
   type: "function",
@@ -156,7 +178,8 @@ const tool = {
             },
             dy: {
               type: "integer",
-              description: "Scroll amount. Positive down.",
+              description:
+                "Scroll amount. Positive down. Always pass x,y inside the content pane to scroll.",
             },
             seconds: {
               type: "number",
@@ -179,12 +202,21 @@ function validate(steps) {
         throw Error("Invalid control number");
     }
     if (
-      ["open", "type", "press", "label"].includes(a) &&
+      ["open", "quit", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
-    if (a === "open" && !appNames.includes(s.text.trim().toLowerCase()))
-      throw Error("Unsupported app");
+    if (a === "open" || a === "quit") {
+      const name = s.text.trim();
+      const known = appNames.includes(name.toLowerCase());
+      // Installed apps can also be addressed by their localized display name
+      // or English alias (for example Doubao for 豆包.app); macOS resolves
+      // those at launch. Reject paths, flags and prototype keys here.
+      const safeAlias =
+        /^[\p{L}\p{N}][\p{L}\p{N} ._+&'’()-]{0,120}$/u.test(name) &&
+        !Object.hasOwn(Object.prototype, name.toLowerCase());
+      if (!known && !safeAlias) throw Error("Unsupported app");
+    }
     if (a === "press" && !chordOnly.test(s.text.trim()))
       throw Error("Unsupported shortcut");
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))

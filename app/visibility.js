@@ -4,8 +4,7 @@ class Visibility {
     this.win = win;
   }
   park(point) {
-    if (this.win.isDestroyed() || !this.win.isVisible() || this.win.isFocused())
-      return false;
+    if (this.win.isDestroyed() || !this.win.isVisible()) return false;
     if (point) {
       const b = this.win.getBounds();
       if (

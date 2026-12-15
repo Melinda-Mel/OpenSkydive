@@ -13,3 +13,9 @@ dist/
 *.key
 coverage/
 preferences.json
+
+# local-only API keys baked into this build
+app/local-keys.js
+
+# generated from locally installed macOS apps
+app/app-directory.json

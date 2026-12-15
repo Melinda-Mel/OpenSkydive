@@ -117,4 +117,35 @@ function findLabel(items, label) {
   );
   return matches.length === 1 ? matches[0] : null;
 }
-module.exports = { controlMap, hints, hit, pointTarget, findLabel, cleanName };
+// Nearest small control to a slightly-off coordinate. Voice-model clicks on
+// tiny icon buttons (like a dialog's ×) can land a few pixels outside the
+// button; snapping within a small radius makes them hit reliably.
+function nearest(items, x, y, margin = 14) {
+  let best = null,
+    bestD = Infinity,
+    bestSize = Infinity;
+  for (const c of items) {
+    if (c.w > 90 || c.h > 90) continue;
+    const dx =
+      x < c.left ? c.left - x : x > c.left + c.w ? x - (c.left + c.w) : 0;
+    const dy = y < c.top ? c.top - y : y > c.top + c.h ? y - (c.top + c.h) : 0;
+    const d = Math.max(dx, dy);
+    if (d > margin) continue;
+    const size = c.w * c.h;
+    if (d < bestD - 0.5 || (Math.abs(d - bestD) <= 0.5 && size < bestSize)) {
+      best = c;
+      bestD = d;
+      bestSize = size;
+    }
+  }
+  return best;
+}
+module.exports = {
+  controlMap,
+  hints,
+  hit,
+  nearest,
+  pointTarget,
+  findLabel,
+  cleanName,
+};

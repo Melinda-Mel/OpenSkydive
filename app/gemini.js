@@ -6,6 +6,7 @@ const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
 const { liveModels } = require("./providers");
+const { DoubaoAsr } = require("./doubao-asr");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
@@ -94,9 +95,21 @@ class Gemini {
     );
     this.rate = this.wire.rate;
     this.seen = new Set();
+    // Speech recognition runs on Doubao's streaming ASR; only the recognized
+    // text is sent to Gemini Live for reasoning and desktop tool calls.
+    if (this.direct && callbacks.asrKey) {
+      this.asr = new DoubaoAsr({
+        key: callbacks.asrKey,
+        hotwords: callbacks.hotwords,
+        onInterim: (text) => this.heard?.(text),
+        onFinal: (text) => this.spokenText(text),
+        onError: (message) => this.fail(message),
+      });
+    }
   }
   async voiceReady() {
     await this.connect();
+    if (this.asr) await this.asr.connect();
   }
   connect() {
     if (this.closed) return Promise.resolve();
@@ -206,9 +219,11 @@ class Gemini {
     });
   }
   audio(bytes) {
-    if (this.closed || !this.ready) return;
+    if (this.closed) return;
     const data = Buffer.from(bytes);
     if (data.length !== this.rate / 25) return;
+    if (this.asr) return this.asr.push(data);
+    if (!this.ready) return;
     if (!this.streaming) {
       this.streaming = true;
       this.startVideo();
@@ -264,6 +279,13 @@ class Gemini {
       data,
     ))
       this.send(message);
+  }
+  spokenText(text) {
+    const value = String(text ?? "").trim();
+    if (!value || this.closed) return;
+    this.heard?.(value);
+    if (this.turn || this.speaking) this.barge();
+    this.ask(value).catch((e) => this.fail(e.message));
   }
   // Only constrain the next tool call. A transcript never triggers input by itself.
   expect(turn, raw) {
@@ -327,10 +349,12 @@ class Gemini {
       turn.heard = this.direct
         ? (turn.heard || "") + e.transcript
         : e.transcript;
+      this.heard?.(turn.heard);
       this.expect(turn, turn.heard);
     }
     if (e.delta) {
       turn.reply += e.delta;
+      this.reply?.(turn.reply);
       this.status(turn.reply);
       // Audio playback can outlast the transcript by more than a second.
       if (!turn.previewed && !turn.rounds && turn.reply.trim()) {
@@ -462,8 +486,49 @@ class Gemini {
       for (const message of this.wire.results(results, data))
         this.send(message);
     } catch (e) {
-      if (this.turn === turn) throw e;
+      if (this.turn !== turn || turn.controller.signal.aborted) return;
+      // The user took over (moved the pointer / pressed a key during an
+      // action). End this turn quietly instead of tearing down the mic.
+      if (/You took control|Cancelled/.test(e.message)) {
+        this.turn = null;
+        clearTimeout(this.timer);
+        this.cancel();
+        this.done(e.message);
+        return;
+      }
+      // Report an action failure to the model as the tool result so it can
+      // tell the user or adapt. Closing the Live socket here used to trigger
+      // a silent reconnect and drop the request with no reply at all.
+      await this.reportFailure(turn, calls, results, e);
     }
+  }
+  async reportFailure(turn, calls, results, error) {
+    const detail =
+      "Action failed: " +
+      String(error?.message || "unknown error") +
+      " Look at the new screen and decide what to do. Do not repeat it blindly.";
+    let data = null;
+    try {
+      data = await this.screen.update(this.direct);
+    } catch {}
+    if (this.turn !== turn || this.closed) return;
+    const made = new Map(results.map((r) => [r.id, r]));
+    const responses = calls.map(
+      (c) =>
+        made.get(c.id) || {
+          id: c.id,
+          name: "desktop",
+          response: { output: detail },
+        },
+    );
+    // A failed action should not count as the duplicate of a corrected retry.
+    turn.previous = null;
+    turn.skipped = false;
+    turn.pending = null;
+    this.arm();
+    this.deadline(turn);
+    for (const message of this.wire.results(responses, data))
+      this.send(message);
   }
   barge() {
     if (!this.turn) return;
@@ -480,6 +545,9 @@ class Gemini {
       this.turn = null;
       this.speaking = false;
       this.handle = null;
+      // With Doubao ASR the socket and microphone stream stay alive; the next
+      // spoken sentence starts a fresh turn without reconnecting.
+      if (this.asr) return;
       this.disconnect();
       if (this.streaming) this.connect().catch((e) => this.fail(e.message));
     }
@@ -502,6 +570,7 @@ class Gemini {
     this.closed = true;
     this.turn = null;
     this.disconnect();
+    this.asr?.close();
     this.handle = null;
   }
   fail(message) {

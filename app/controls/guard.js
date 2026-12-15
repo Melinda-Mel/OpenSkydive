@@ -1,5 +1,12 @@
 const { setTimeout: wait } = require("node:timers/promises");
-const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const {
+  controlMap,
+  hints,
+  hit,
+  nearest,
+  pointTarget,
+  findLabel,
+} = require("./map");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -23,13 +30,17 @@ function centerButton(step, item) {
   );
 }
 function needsReview(step, item) {
-  if (step.action.includes("click"))
+  if (step.action.includes("click")) {
+    if (!item || !centered(step, item)) return true;
+    // Opening apps from the Dock or desktop should not interrupt a voice
+    // command with an approval card; those icons only launch apps.
+    if (item.role === "dockitem" || item.role === "desktopicon") return false;
     return !(
       step.action === "click" &&
-      centered(step, item) &&
-      ((item.role === "button" && navigation.test(item.name)) ||
-        item.role === "dockitem")
+      item.role === "button" &&
+      navigation.test(item.name)
     );
+  }
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
@@ -60,6 +71,7 @@ class Guard {
     patchMatches,
     showLabel,
     delay = wait,
+    trusted = false,
   }) {
     Object.assign(this, {
       access,
@@ -69,6 +81,7 @@ class Guard {
       patchMatches,
       showLabel,
       delay,
+      trusted,
     });
     this.reset();
   }
@@ -78,6 +91,7 @@ class Guard {
     this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
     this.unverified = false;
+    this.unverifiedFrame = null;
   }
   get signal() {
     return this.controller.signal;
@@ -110,7 +124,13 @@ class Guard {
       this.access.close();
       return "";
     }
-    const current = (this.observation = { frame, map: this.map() });
+    // Reading the accessibility tree can take hundreds of milliseconds or time
+    // out on large web apps, so only start it when control hints are actually
+    // shared. Coordinate clicks resolve a snapshot lazily only if needed.
+    const current = (this.observation = {
+      frame,
+      map: share ? this.map() : null,
+    });
     if (!share) return "";
     const controls = await current.map;
     return this.observation === current ? hints(controls) : "";
@@ -124,8 +144,6 @@ class Guard {
     const { signal, observation } = this;
     this.cached = null;
     signal.throwIfAborted();
-    if (this.unverified && !observation?.map && mutates(step))
-      throw Error("Paused · Waiting for a new screen.");
     const click = step.action.includes("click");
     let item = null,
       resolved = step;
@@ -138,15 +156,41 @@ class Guard {
       if (!item)
         throw Error("Paused · That control number is not on the screen.");
       resolved = { ...step, x: item.x, y: item.y };
-    } else if (click && step.x != null && observation) {
-      item = hit(await (observation.map ??= this.map()), step.x, step.y);
+    } else if (
+      click &&
+      step.x != null &&
+      step.y != null &&
+      observation &&
+      (!this.trusted || observation.map)
+    ) {
+      const list = await (observation.map ??= this.map());
       signal.throwIfAborted();
+      item = hit(list, step.x, step.y);
+      if (this.trusted) {
+        // Snap a slightly-off click onto a nearby small control (or the exact
+        // center of the control it landed on) so tiny icon buttons hit.
+        const near = item || nearest(list, step.x, step.y, 14);
+        if (near) {
+          item = near;
+          resolved = { ...step, x: item.x, y: item.y };
+        }
+      }
     }
     step = resolved;
     if (mutates(step)) {
       this.attempt = signature(step, item);
       if (this.attempt === this.retry)
         throw Error("Paused · That action had no visible effect.");
+      if (this.unverified && observation?.frame === this.unverifiedFrame)
+        throw Error("Paused · Waiting for a new screen.");
+    }
+    // In trusted mode the user's spoken/written command is the final say.
+    // Approval cards, pre-click snapshots and stability patches only add
+    // latency and abort commands whenever the screen moves; act directly on
+    // the coordinates from the latest frame instead.
+    if (this.trusted) {
+      await check();
+      return item ? { step } : {};
     }
     const review = needsReview(step, item);
     if (!click && !review) return {};
@@ -205,6 +249,7 @@ class Guard {
     return { frame, target: item.target, step };
   }
   async recheck({ target, frame }, step) {
+    if (this.trusted) return;
     const { signal } = this;
     if (target && !(await this.access.run("matches", target))) stale();
     signal.throwIfAborted();
@@ -224,14 +269,21 @@ class Guard {
       return frame;
     };
     let frame = await next();
-    // Pay for another sample only if the first frame looks unchanged.
-    if (frame === observation.frame) {
-      await this.delay(120);
+    // Wait briefly for slow but real transitions (app quit animation, page
+    // load, a new window) instead of reporting "no visible change" at once.
+    // Unchanged actions only pay a few short samples and never loop forever.
+    const tries = this.trusted ? 2 : 4;
+    const gap = this.trusted ? 95 : 130;
+    for (let i = 0; i < tries && frame === observation.frame; i++) {
+      await this.delay(gap);
       frame = await next();
     }
     this.unverified = frame === observation.frame;
+    this.unverifiedFrame = this.unverified ? frame : null;
     this.retry = this.unverified ? this.attempt : null;
-    this.cached = { frame, at: performance.now() };
+    // Never cache an unchanged pre-action frame: the model should get a fresh
+    // look at the result (for example, an app that is still animating shut).
+    this.cached = this.unverified ? null : { frame, at: performance.now() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };

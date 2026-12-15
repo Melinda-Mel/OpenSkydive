@@ -13,9 +13,11 @@ test("registered installed apps become open targets", () => {
     action: "open",
     text: "workbuddy",
   });
-  assert.throws(
-    () => validate([{ action: "open", text: "definitely-not-installed" }]),
-    /Unsupported app/,
+  // Unknown names pass validation so macOS can resolve localized display
+  // names at launch time; missing apps still fail when opened.
+  assert.deepEqual(
+    validate([{ action: "open", text: "definitely-not-installed" }]),
+    [{ action: "open", text: "definitely-not-installed" }],
   );
   // Built-in names are never overwritten by a scan result.
   registerPrograms({ chrome: ["/Applications/Chrome.app", "/nope"] });
