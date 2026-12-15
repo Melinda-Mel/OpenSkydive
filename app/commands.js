@@ -137,6 +137,12 @@ const tool = {
           required: ["action"],
           properties: {
             action: { type: "string", enum: actions },
+            ref: {
+              type: "integer",
+              minimum: 1,
+              description:
+                "Number of a listed screen control to click instead of guessing its position",
+            },
             x: number,
             y: number,
             w: number,
@@ -168,6 +174,10 @@ function validate(steps) {
   for (const s of steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
+    if (s.ref != null) {
+      if (!a.includes("click") || !Number.isInteger(s.ref) || s.ref < 1)
+        throw Error("Invalid control number");
+    }
     if (
       ["open", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)

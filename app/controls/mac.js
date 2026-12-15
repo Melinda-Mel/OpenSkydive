@@ -1,6 +1,7 @@
 // Worker only. AX identities are retained locally. No window titles, field
 // contents, AXValue attributes or native pointers leave this adapter.
 const { randomUUID } = require("node:crypto");
+const { execFileSync } = require("node:child_process");
 const { cleanName } = require("./map");
 
 const roles = new Map([
@@ -43,11 +44,61 @@ const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 const maxWindows = 16;
 const maxQueue = 256;
 const maxItems = 64;
+const maxSurfaceItems = 48;
+
+// Dock and Finder keep running for the whole session, so their PIDs are
+// looked up once and reused for a few seconds at most.
+const processIds = {};
+function systemPid(name) {
+  const at = Date.now();
+  if (processIds[name] && at - processIds[name].at < 4000)
+    return processIds[name].pid;
+  let pid = 0;
+  try {
+    pid = Number(
+      execFileSync("/usr/bin/pgrep", ["-x", name], {
+        encoding: "utf8",
+        timeout: 500,
+      }).split("\n")[0],
+    );
+  } catch {}
+  processIds[name] = { at, pid: Number.isInteger(pid) && pid > 0 ? pid : 0 };
+  return processIds[name].pid;
+}
+
+// Some sessions (no active menu bar, non-GUI shells) make
+// AXFocusedApplication return kAXErrorCannotComplete. lsappinfo names the
+// frontmost application without Accessibility calls of its own.
+function frontPid() {
+  try {
+    const asn = execFileSync("/usr/bin/lsappinfo", ["front"], {
+      encoding: "utf8",
+      timeout: 400,
+    }).trim();
+    if (!asn) return 0;
+    const info = execFileSync(
+      "/usr/bin/lsappinfo",
+      ["info", "-only", "pid", asn],
+      {
+        encoding: "utf8",
+        timeout: 400,
+      },
+    );
+    const match = info.match(/pid\s*=\s*(\d+)/);
+    return match ? Number(match[1]) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 function createAdapter(lib) {
   const bind = (prototype) => lib.func(prototype);
   const trusted = bind("bool AXIsProcessTrusted(void)");
   const system = bind("void *AXUIElementCreateSystemWide(void)");
+  let createApplication = null;
+  try {
+    createApplication = lib.func("void *AXUIElementCreateApplication(int pid)");
+  } catch {}
   const getPid = bind("int AXUIElementGetPid(void *, _Out_ int *)");
   const timeout = bind("int AXUIElementSetMessagingTimeout(void *, float)");
   const attribute = bind(
@@ -137,7 +188,7 @@ function createAdapter(lib) {
     const reading = target === null;
     const fail = reading ? null : false;
     const previousSnapshot = saved;
-    const deadline = performance.now() + (reading ? 200 : 280);
+    const deadline = performance.now() + (reading ? 420 : 360);
     const owned = [],
       keys = new Map();
     function check() {
@@ -179,15 +230,32 @@ function createAdapter(lib) {
       if (!trusted()) return fail;
       const desktop = own(system());
       function activeApp() {
-        const app = copy(attribute, desktop, key("AXFocusedApplication"));
-        const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
         // process. Limit individual application/element calls instead.
-        if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
+        function usable(app, owner) {
+          if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
+            return null;
+          const [front, hidden] = read(app, "AXFrontmost", "AXHidden");
+          if (flag(front) !== true || flag(hidden) !== false) return null;
+          return { app, owner };
+        }
+        const fromSystem = copy(
+          attribute,
+          desktop,
+          key("AXFocusedApplication"),
+        );
+        const found = usable(fromSystem, pid(fromSystem));
+        if (found) return found;
+        if (!createApplication) return null;
+        const owner = frontPid();
+        if (owner <= 0 || owner === process.pid) return null;
+        let app;
+        try {
+          app = own(createApplication(owner));
+        } catch {
           return null;
-        const [front, hidden] = read(app, "AXFrontmost", "AXHidden");
-        if (flag(front) !== true || flag(hidden) !== false) return null;
-        return { app, owner };
+        }
+        return usable(app, owner);
       }
       function windowRect(win) {
         const [role, minimized, pos, size] = read(
@@ -339,6 +407,31 @@ function createAdapter(lib) {
         const live = activeApp();
         if (!live || !saved || saved.used || live.owner !== saved.owner)
           return false;
+        const sid = target?.window;
+        if (sid === "__dock" || sid === "__desktop") {
+          const kind = sid === "__dock" ? "dock" : "desktop";
+          const group = saved.surfaces?.find((s) => s.id === sid);
+          const item = group?.items.find(({ control }) =>
+            same(control, target.control),
+          );
+          if (
+            !item ||
+            press ||
+            saved.owner !== systemPid(kind === "dock" ? "Dock" : "Finder")
+          )
+            return false;
+          const now = surfaceEntries(kind).find((e) => equal(e.el, item.el));
+          if (!now) return false;
+          const current = {
+            id: item.control.id,
+            role: now.role,
+            name: now.name,
+            ...now.box,
+          };
+          if (!same(current, item.control)) return false;
+          check();
+          return true;
+        }
         const entry = saved.windows.find((w) => w.id === target?.window);
         if (!entry) return false;
         const item = entry.items.find(({ control }) =>
@@ -373,6 +466,101 @@ function createAdapter(lib) {
         return !press || perform(el, action) === 0;
       }
 
+      // The Dock and Finder's desktop icons live outside the frontmost app's
+      // windows, so they are read as their own surfaces with stable group ids.
+      function onTop(el, owner, box) {
+        const top = copy(
+          hit,
+          desktop,
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        );
+        if (!top) return false;
+        if (equal(el, top)) return true;
+        if (pid(top) !== owner || timeout(top, 0.02)) return false;
+        let cur = top;
+        for (let i = 0; i < 3; i++) {
+          const [parent] = read(cur, "AXParent");
+          if (!parent || pid(parent) !== owner) return false;
+          if (equal(parent, el)) return true;
+          cur = parent;
+        }
+        return false;
+      }
+      // AXUIElementCopyMultipleAttributeValues returns empty arrays for Dock
+      // and desktop elements, so surface reads go attribute by attribute.
+      function surfaceEntries(kind) {
+        if (!createApplication) return [];
+        const owner = systemPid(kind === "dock" ? "Dock" : "Finder");
+        if (!owner || owner === process.pid) return [];
+        const app = own(createApplication(owner));
+        if (timeout(app, 0.04)) return [];
+        const top = copy(attribute, app, key("AXChildren"));
+        if (!top || type(top) !== arrayType) return [];
+        const one = (el, name) => copy(attribute, el, key(name));
+        const out = [];
+        const take = (el, role, ownerPid) => {
+          if (out.length >= maxSurfaceItems) return;
+          if (pid(el) !== ownerPid || timeout(el, 0.03)) return;
+          const kindRole = one(el, "AXRole");
+          const sub = one(el, "AXSubrole");
+          const hidden = one(el, "AXHidden");
+          const enabled = one(el, "AXEnabled");
+          const pos = one(el, "AXPosition");
+          const size = one(el, "AXSize");
+          const title = one(el, "AXTitle");
+          const desc = one(el, "AXDescription");
+          if (
+            string(kindRole) !== role ||
+            flag(hidden) ||
+            flag(enabled) === false
+          )
+            return;
+          if (kind === "dock" && string(sub) !== "AXApplicationDockItem")
+            return;
+          const box = bounds(pos, size);
+          const name = cleanName(string(title) || string(desc));
+          if (!box || !name || !onTop(el, ownerPid, box)) return;
+          out.push({
+            el,
+            owner: ownerPid,
+            role: kind === "dock" ? "dockitem" : "desktopicon",
+            name,
+            box,
+          });
+        };
+        for (let i = 0; i < Math.min(8, count(top)); i++) {
+          const root = at(top, i);
+          const rootRole = string(one(root, "AXRole"));
+          if (rootRole !== "AXScrollArea" && rootRole !== "AXList") continue;
+          if (kind === "dock") {
+            if (rootRole !== "AXList") continue;
+            const kids = copy(children, root, key("AXChildren"), 0, 128);
+            if (!kids || type(kids) !== arrayType) continue;
+            for (let j = 0; j < Math.min(96, count(kids)); j++)
+              take(at(kids, j), "AXDockItem", owner);
+            continue;
+          }
+          // Desktop icons: AXScrollArea > AXGroup > AXImage, up to 3 levels.
+          let level = [root];
+          for (let depth = 0; depth < 4 && level.length; depth++) {
+            const next = [];
+            for (const parent of level) {
+              const kids = copy(children, parent, key("AXChildren"), 0, 128);
+              if (!kids || type(kids) !== arrayType) continue;
+              for (let j = 0; j < Math.min(96, count(kids)); j++) {
+                const kid = at(kids, j);
+                if (string(one(kid, "AXRole")) === "AXImage")
+                  take(kid, "AXImage", owner);
+                else next.push(kid);
+              }
+            }
+            level = next;
+          }
+        }
+        return out;
+      }
+
       const active = activeApp();
       if (!active) return fail;
       const { owner } = active;
@@ -403,6 +591,33 @@ function createAdapter(lib) {
       }
       if (!unchanged(active, windows)) return null;
       check();
+      const surfaces = [];
+      for (const [id, kind] of [
+        ["__dock", "dock"],
+        ["__desktop", "desktop"],
+      ]) {
+        if (performance.now() > deadline - 20) break;
+        const entries = surfaceEntries(kind);
+        if (!entries.length) continue;
+        const priorItems =
+          previousSnapshot?.surfaces?.find((s) => s.id === id)?.items ?? [];
+        surfaces.push({
+          id,
+          kind,
+          items: entries.map((entry) => {
+            const prior = priorItems.find((p) => equal(p.el, entry.el));
+            return {
+              el: retain(entry.el),
+              control: {
+                id: prior?.control.id ?? randomUUID(),
+                role: entry.role,
+                name: entry.name,
+                ...entry.box,
+              },
+            };
+          }),
+        });
+      }
       const focused = copy(attribute, active.app, key("AXFocusedWindow"));
       const focusedId =
         (focused && windows.find((w) => equal(w.el, focused))?.id) ??
@@ -420,11 +635,17 @@ function createAdapter(lib) {
             control: item.control,
           })),
         })),
+        surfaces,
       };
       const groups = windows.map((w) => ({
         id: w.id,
         controls: w.items.map(({ control }) => ({ ...control })),
       }));
+      for (const surface of surfaces)
+        groups.push({
+          id: surface.id,
+          controls: surface.items.map(({ control }) => ({ ...control })),
+        });
       const flat = groups.flatMap((g) => g.controls);
       return { window: focusedId, controls: flat, windows: groups };
     } catch {

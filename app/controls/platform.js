@@ -69,7 +69,7 @@ class Access {
     const { signal } = controller;
     const timer = setTimeout(
       () => controller.abort(),
-      this.limit ?? (method === "snapshot" ? 310 : 520),
+      this.limit ?? (method === "snapshot" ? 480 : 520),
     );
     try {
       const result = await this.adapter[method]({ ...target, signal });

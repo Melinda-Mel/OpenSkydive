@@ -12,17 +12,24 @@ const safeKey =
 
 // A model cannot grant itself permission with a "confirmed" flag or a reply.
 // Unknown targets get the same review as explicitly sensitive ones.
+function centered(step, item) {
+  return (
+    !!item && Math.abs(step.x - item.x) <= 1 && Math.abs(step.y - item.y) <= 1
+  );
+}
 function centerButton(step, item) {
   return (
-    step.action === "click" &&
-    item?.role === "button" &&
-    Math.abs(step.x - item.x) <= 1 &&
-    Math.abs(step.y - item.y) <= 1
+    step.action === "click" && item?.role === "button" && centered(step, item)
   );
 }
 function needsReview(step, item) {
   if (step.action.includes("click"))
-    return !(centerButton(step, item) && navigation.test(item.name));
+    return !(
+      step.action === "click" &&
+      centered(step, item) &&
+      ((item.role === "button" && navigation.test(item.name)) ||
+        item.role === "dockitem")
+    );
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
@@ -120,11 +127,22 @@ class Guard {
     if (this.unverified && !observation?.map && mutates(step))
       throw Error("Paused · Waiting for a new screen.");
     const click = step.action.includes("click");
-    const item =
-      click && step.x != null && observation
-        ? hit(await (observation.map ??= this.map()), step.x, step.y)
-        : null;
-    signal.throwIfAborted();
+    let item = null,
+      resolved = step;
+    if (click && step.ref != null && observation) {
+      if (!Number.isInteger(step.ref) || step.ref < 1)
+        throw Error("Invalid control number");
+      const list = await (observation.map ??= this.map());
+      signal.throwIfAborted();
+      item = list.find((c) => c.ref === step.ref) ?? null;
+      if (!item)
+        throw Error("Paused · That control number is not on the screen.");
+      resolved = { ...step, x: item.x, y: item.y };
+    } else if (click && step.x != null && observation) {
+      item = hit(await (observation.map ??= this.map()), step.x, step.y);
+      signal.throwIfAborted();
+    }
+    step = resolved;
     if (mutates(step)) {
       this.attempt = signature(step, item);
       if (this.attempt === this.retry)
@@ -184,7 +202,7 @@ class Guard {
         );
       return { pressed: true };
     }
-    return { frame, target: item.target };
+    return { frame, target: item.target, step };
   }
   async recheck({ target, frame }, step) {
     const { signal } = this;

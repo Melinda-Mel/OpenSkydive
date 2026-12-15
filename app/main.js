@@ -542,6 +542,8 @@ async function execute(steps, localOnly) {
     }
     const before = localOnly ? {} : await guard.before(s, check);
     if (token !== epoch) throw Error("Cancelled");
+    // A control number resolves to that control's center on the observed frame.
+    if (before.step) s = before.step;
     const verify = async () => {
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");

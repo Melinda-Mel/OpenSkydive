@@ -67,7 +67,7 @@ test("only named, in-bounds controls are eligible and native identities stay pri
   assert.equal(list.length, 1);
   assert.equal(hit(list, 500, 500).target.control, button);
   assert.equal(hit([...list, ...list], 500, 500), null);
-  assert.match(hints(list), /\["button","Search",500,500\]/);
+  assert.match(hints(list), /\[1,"button","Search",500,500\]/);
   assert.doesNotMatch(hints(list), /private-window|local-only-id|example/);
   for (const s of [
     "user@test.org",
@@ -286,4 +286,49 @@ test("timeouts cancel a slow native request and discard its late result", async 
     10,
   );
   assert.equal(await access.run("snapshot"), null);
+});
+test("a listed control number resolves to that control's center and cannot be forged", async () => {
+  const { guard, events } = setup({ screen: ["before", "after"] });
+  await guard.observe("before", true);
+  const result = await guard.before(
+    { action: "click", ref: 1, x: 1, y: 1 },
+    noop,
+  );
+  // Pressed natively only because ref 1 resolved to the button's real center.
+  assert.equal(result.pressed, true);
+  assert.deepEqual(events, ["press"]);
+
+  for (const ref of [9, 0, 1.5, "1"]) {
+    const { guard } = setup();
+    await guard.observe("before");
+    await assert.rejects(
+      guard.before({ action: "click", ref, x: 500, y: 500 }, noop),
+      /control number|not on the screen/,
+    );
+  }
+});
+test("a dock app icon click is like open and skips review, desktop icons do not", async () => {
+  const dock = { ...button, role: "dockitem", name: "Finder" };
+  const { guard, events } = setup({
+    snapshot: () => view(dock),
+    screen: ["before"],
+  });
+  await guard.observe("before");
+  const result = await guard.before(
+    { action: "click", ref: 1, x: 500, y: 500 },
+    noop,
+  );
+  assert.equal(result.target.control.role, "dockitem");
+  assert.equal(result.pressed, undefined);
+  assert.equal(result.step.x, 500);
+  assert.equal(result.step.y, 500);
+  assert.deepEqual(events, []);
+
+  const desk = { ...button, role: "desktopicon", name: "DeepSeek" };
+  assert(
+    needsReview(
+      { ...click, action: "double_click" },
+      { ...desk, x: 500, y: 500 },
+    ),
+  );
 });
