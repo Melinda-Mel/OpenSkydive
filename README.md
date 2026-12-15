@@ -1,6 +1,8 @@
 # OpenSkydive
 
-**用语音或文字控制你的桌面 | Control your desktop by voice or text.**
+**说句话，Mac 自己动手 | Just say it, and your Mac does it.**
+
+开源 macOS 语音桌面助手：豆包听懂中文，DeepSeek 看懂屏幕，替你开应用、点按钮、填内容，还能记住你的习惯。
 
 [简体中文](#中文) · [English](#english)
 
