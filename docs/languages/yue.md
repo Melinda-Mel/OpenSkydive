@@ -167,7 +167,7 @@ Opensky 免費。內置指令同本機模型冇 API 費，ChatGPT 會用 Codex �
 
 如果撳錯位置，用空白文件試吓焦點同縮放。Hyprland 要有 XWayland、`grim`、`wtype`、`wlrctl`，其他 Wayland 桌面暫時控制唔到。Linux 系統匣要有狀態通知服務，儲密鑰要解鎖 Secret Service 或 KWallet。模型清單係空嘅就開本機服務再撳 **Refresh**，見到 **Text only** 就檢查 Whisper。Omarchy 要試好停止快捷鍵，用一般用戶身份行。
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

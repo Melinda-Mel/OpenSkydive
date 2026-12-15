@@ -51,7 +51,7 @@
 > [!IMPORTANT]
 > **Stop** — Прекратете сесията от лентата или менюто в системната област. Gemini Live и MiniCPM Live споделят звука от микрофона и основния екран дори в тишина. MiniCPM обработва потока локално. **Listen automatically on launch** — Ако включите тази настройка, споделянето започва при отваряне на Opensky. Затворете личните прозорци и наблюдавайте действията. [Конфиденциалност и потоци от данни](../../SECURITY.md)
 
-<kbd>Esc</kbd> — По време на задача натиснете веднъж, за да спрете. Натиснете отново до една секунда, за да скриете лентата. За Omarchy добавете плаващия прозорец и комбинациите от ръководството. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — По време на задача натиснете веднъж, за да спрете. Натиснете отново до една секунда, за да скриете лентата. За Omarchy добавете плаващия прозорец и комбинациите от ръководството. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Език и локални команди
 

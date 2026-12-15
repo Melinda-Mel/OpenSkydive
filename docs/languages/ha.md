@@ -53,7 +53,7 @@ Buɗe **Settings → Connection → Language**. Bar **Automatic** don sauya hars
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Danna **Stop** a sanda ko tire don yanke watsa kafin ka rubuta umarni. Idan gajeriyar hanya tana aiki <kbd>Esc</kbd> yana tsayar da aiki, idan ka sake dannawa cikin daƙiƙa ɗaya yana ɓoye sandar. A Hyprland saita [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) ko gudanar da `opensky --stop`. Dannawa ko rubutun da aka riga aka yi suna nan.
+Danna **Stop** a sanda ko tire don yanke watsa kafin ka rubuta umarni. Idan gajeriyar hanya tana aiki <kbd>Esc</kbd> yana tsayar da aiki, idan ka sake dannawa cikin daƙiƙa ɗaya yana ɓoye sandar. A Hyprland saita [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) ko gudanar da `opensky --stop`. Dannawa ko rubutun da aka riga aka yi suna nan.
 
 ## Sayayya da murya
 

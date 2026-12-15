@@ -167,7 +167,7 @@ Opensky는 무료입니다. 내장 명령과 로컬 모델에는 API 비용이 �
 
 클릭이 빗나가면 빈 문서에서 포인터와 화면 배율을 확인하세요. Hyprland는 `grim`, `wtype`, `wlrctl`, XWayland가 필요합니다. 다른 Wayland 환경은 데스크톱 제어를 지원하지 않습니다. Linux에서 트레이 아이콘에는 상태 알림 호스트, 키 저장에는 Secret Service 또는 KWallet이 필요합니다. 모델 목록이 비면 서버를 시작한 후 **Refresh**, **Text only**가 뜨면 Whisper를 확인합니다. Omarchy에서는 먼저 중지 단축키를 시험하고 일반 사용자로 실행하세요.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

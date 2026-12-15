@@ -51,7 +51,7 @@ Kies op de Mac **Settings → Permissions → Microphone → Allow**. Als je de 
 > [!IMPORTANT]
 > **Stop** — Beëindig de sessie vanuit de balk of het systeemvak. Gemini Live en MiniCPM Live delen het microfoongeluid en het hoofdscherm ook als je niets zegt. MiniCPM verwerkt de stream lokaal. **Listen automatically on launch** — Met deze instelling begint het delen zodra je Opensky opent. Sluit privévensters en houd de acties in de gaten. [Privacy en gegevensstromen](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Druk tijdens een taak eenmaal om te stoppen en binnen één seconde nogmaals om de balk te verbergen. Gebruik op Omarchy de regels voor het zwevende venster en sneltoetsen uit de handleiding. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Druk tijdens een taak eenmaal om te stoppen en binnen één seconde nogmaals om de balk te verbergen. Gebruik op Omarchy de regels voor het zwevende venster en sneltoetsen uit de handleiding. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Taal en lokale opdrachten
 

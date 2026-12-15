@@ -72,7 +72,7 @@ async function requestMicrophone(system, openSettings) {
     return;
   if (status === "denied" && openSettings) await openSettings();
   throw Error(
-    "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.",
+    "Turn on OpenSkydive in System Settings → Privacy & Security → Microphone. Then quit and reopen OpenSkydive.",
   );
 }
 module.exports = { permissions, requestMicrophone };

@@ -51,7 +51,7 @@ Na Macu odaberi **Settings → Permissions → Microphone → Allow**. Ako si od
 > [!IMPORTANT]
 > **Stop** — Završi sesiju iz trake ili izbornika u području obavijesti. Gemini Live i MiniCPM Live dijele zvuk mikrofona i glavni zaslon čak i kad ne govoriš. MiniCPM obrađuje prijenos lokalno. **Listen automatically on launch** — Uz ovu postavku dijeljenje počinje čim otvoriš Opensky. Zatvori privatne prozore i prati radnje. [Privatnost i tokovi podataka](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Pritisni jednom za zaustavljanje radnje i ponovno unutar sekunde za skrivanje trake. Za Omarchy primijeni pravila za plutajući prozor i prečace iz vodiča. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Pritisni jednom za zaustavljanje radnje i ponovno unutar sekunde za skrivanje trake. Za Omarchy primijeni pravila za plutajući prozor i prečace iz vodiča. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Jezik i lokalne naredbe
 

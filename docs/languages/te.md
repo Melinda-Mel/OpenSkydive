@@ -167,7 +167,7 @@ Opensky ఉచితం. అంతర్నిర్మిత ఆదేశాల
 
 క్లిక్ తప్పితే ఖాళీ డాక్యుమెంట్‌లో స్కేలింగ్, ఫోకస్ తనిఖీ చేయండి. Hyprlandకు XWayland, `grim`, `wtype`, `wlrctl` అవసరం. ఇతర Wayland డెస్క్‌టాప్‌ల నియంత్రణ ఇంకా లేదు. Linux ట్రేకు స్టేటస్ సేవ, కీ సేవ్ చేయడానికి Secret Service లేదా KWallet కావాలి. మోడళ్లు కనబడకపోతే సర్వర్ నడిపి **Refresh** నొక్కండి. **Text only** కనిపిస్తే Whisper చూడండి. Omarchyలో ఆపే షార్ట్‌కట్ ముందే పరీక్షించి, సాధారణ యూజర్‌గా నడపండి.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

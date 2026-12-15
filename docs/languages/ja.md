@@ -167,7 +167,7 @@ Opensky は無料で、組み込み指示とローカルモデルに API 料金�
 
 空白の文書で入力とポインターの位置を確認してください。Hyprland は 1 画面で `grim`、`wtype`、`wlrctl`、XWayland を使います。ほかの Wayland デスクトップは操作できません。Linux でキーの保存には Secret Service か KWallet、トレイには StatusNotifier のホストが必要です。モデル一覧が空ならローカルサーバーを起動し **Refresh** を押し、**Text only** なら Whisper を確認します。ショートカットが効かなければ **Preferences** や Omarchy の割り当てを確認し、先に停止キーを試してください。
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

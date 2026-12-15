@@ -147,8 +147,8 @@ function approve({ step, item, frame, signal }, tr) {
       pending = null;
       clearTimeout(timer);
       signal.removeEventListener("abort", cancel);
-      ipcMain.off("opensky:review", respond);
-      ipcMain.off("opensky:painted", painted);
+      ipcMain.off("openskydive:review", respond);
+      ipcMain.off("openskydive:painted", painted);
       if (registered) globalShortcut.unregister(shortcut);
       if (!panel.isDestroyed()) panel.destroy();
       resolve(answer && ready && !signal.aborted);
@@ -158,8 +158,8 @@ function approve({ step, item, frame, signal }, tr) {
     counter++;
     const timer = setTimeout(cancel, 24000);
     signal.addEventListener("abort", cancel, { once: true });
-    ipcMain.on("opensky:review", respond);
-    ipcMain.on("opensky:painted", painted);
+    ipcMain.on("openskydive:review", respond);
+    ipcMain.on("openskydive:painted", painted);
     panel.webContents.once("preload-error", cancel);
     panel.on("closed", cancel);
     panel.webContents.once("render-process-gone", cancel);

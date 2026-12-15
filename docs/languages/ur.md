@@ -53,7 +53,7 @@ Mac اور Windows کے پیکیج دستخط شدہ ہیں۔ Apple نے Mac ا�
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-مقامی حکم لکھنے سے پہلے جاری شیئرنگ بند کرنے کے لیے بار یا ٹرے میں **Stop** دبائیں۔ عالمی شارٹ کٹ کام کرے تو <kbd>Esc</kbd> کام روکتا ہے اور ایک سیکنڈ میں دوسری دبائیں بار چھپاتی ہے۔ Hyprland میں [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) مقرر کریں یا `opensky --stop` چلائیں۔ ہو چکا کلک یا ٹائپ واپس نہیں ہوتا۔
+مقامی حکم لکھنے سے پہلے جاری شیئرنگ بند کرنے کے لیے بار یا ٹرے میں **Stop** دبائیں۔ عالمی شارٹ کٹ کام کرے تو <kbd>Esc</kbd> کام روکتا ہے اور ایک سیکنڈ میں دوسری دبائیں بار چھپاتی ہے۔ Hyprland میں [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) مقرر کریں یا `opensky --stop` چلائیں۔ ہو چکا کلک یا ٹائپ واپس نہیں ہوتا۔
 
 ## آواز سے خریداری
 

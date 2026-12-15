@@ -51,7 +51,7 @@ Su Mac, scegli **Settings → Permissions → Microphone → Allow**. Se hai neg
 > [!IMPORTANT]
 > **Stop** — Termina la sessione dalla barra o dal menu nell’area di notifica. Gemini Live e MiniCPM Live condividono l’audio del microfono e lo schermo principale anche quando taci. MiniCPM elabora il flusso in locale. **Listen automatically on launch** — Con questa impostazione attiva, la condivisione inizia appena apri Opensky. Chiudi le finestre con informazioni riservate e segui le azioni. [Privacy e flussi di dati](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Premi una volta per interrompere l’attività e di nuovo entro un secondo per nascondere la barra. Su Omarchy, applica le regole per la finestra flottante e le scorciatoie della guida. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Premi una volta per interrompere l’attività e di nuovo entro un secondo per nascondere la barra. Su Omarchy, applica le regole per la finestra flottante e le scorciatoie della guida. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Lingua e comandi locali
 

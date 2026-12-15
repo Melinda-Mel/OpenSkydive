@@ -167,7 +167,7 @@ Opensky મફત છે. બિલ્ટ-ઇન આદેશ અને સ્�
 
 ક્લિક ખોટી જગ્યાએ જાય તો ખાલી દસ્તાવેજમાં સ્કેલિંગ અને ફોકસ તપાસો. Hyprland માટે XWayland, `grim`, `wtype`, `wlrctl` જોઈએ. બીજા Wayland ડેસ્કટોપ હજુ ચલાવી શકાતા નથી. Linux ટ્રે માટે સ્ટેટસ સેવા અને કી સાચવવા Secret Service કે KWallet જોઈએ. મોડેલ ન દેખાય તો સર્વર ચાલુ કરીને **Refresh** કરો. **Text only** દેખાય તો Whisper તપાસો. Omarchy માં રોકવાનો શૉર્ટકટ ચકાસો અને સામાન્ય વપરાશકર્તાથી ચલાવો.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

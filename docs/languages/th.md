@@ -167,7 +167,7 @@ Opensky ใช้ฟรี คำสั่งในตัวและโมเ�
 
 ถ้าคลิกผิดที่ ให้ใช้เอกสารเปล่าทดสอบตำแหน่งและการปรับสเกล Hyprland ใช้ XWayland, `grim`, `wtype` และ `wlrctl` ยังไม่รองรับการควบคุมเดสก์ท็อป Wayland อื่น Linux ต้องมีตัวรับแจ้งสถานะสำหรับไอคอนถาด และ Secret Service หรือ KWallet สำหรับคีย์ ถ้ารายการโมเดลว่าง ให้เปิดเซิร์ฟเวอร์แล้วกด **Refresh** ถ้าเจอ **Text only** ให้ตรวจ Whisper ทดสอบแป้นลัดหยุดบน Omarchy และใช้บัญชีผู้ใช้ปกติ
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

@@ -167,7 +167,7 @@ Coba `next tab`, `zoom in`, `open downloads`, `select all`, atau `bold the selec
 
 Uji posisi klik dan skala layar pada dokumen kosong. Hyprland memakai XWayland, `grim`, `wtype`, dan `wlrctl`. Desktop Wayland lain belum dapat dikendalikan. Di Linux, ikon baki perlu layanan status dan penyimpanan kunci perlu Secret Service atau KWallet. Daftar model kosong? Jalankan server, lalu **Refresh**. Jika muncul **Text only**, periksa Whisper. Uji pintasan berhenti Omarchy dan jalankan sebagai pengguna biasa.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

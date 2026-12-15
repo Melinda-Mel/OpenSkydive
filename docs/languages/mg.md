@@ -53,7 +53,7 @@ Sokafy **Settings → Connection → Language**. Ampiasao **Automatic** hiovaova
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Tsindrio **Stop** eo amin’ny bara na faritry ny fampandrenesana hampitsahatra fizarana. <kbd>Esc</kbd> mampijanona asa raha mandeha ny hitsin-dàlana. Tsindrio indray ao anatin’ny segondra iray hanafina ny bara. Ao amin’ny Hyprland, ataovy [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) na alefaso `opensky --stop`. Tsy miverina ny asa efa vita.
+Tsindrio **Stop** eo amin’ny bara na faritry ny fampandrenesana hampitsahatra fizarana. <kbd>Esc</kbd> mampijanona asa raha mandeha ny hitsin-dàlana. Tsindrio indray ao anatin’ny segondra iray hanafina ny bara. Ao amin’ny Hyprland, ataovy [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) na alefaso `opensky --stop`. Tsy miverina ny asa efa vita.
 
 ## Miantsena amin’ny feo
 

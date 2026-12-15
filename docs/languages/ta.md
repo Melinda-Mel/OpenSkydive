@@ -167,7 +167,7 @@ Opensky இலவசம். உள்ளமைக்கப்பட்ட கட
 
 கிளிக் இடம் தவறினால் வெற்று ஆவணத்தில் காட்சி அளவையும் செயல் சாளரத்தையும் பார்க்கவும். Hyprland க்கு XWayland, `grim`, `wtype`, `wlrctl` தேவை. பிற Wayland டெஸ்க்டாப்பைக் கட்டுப்படுத்த முடியாது. Linux தட்டுக்கு நிலை அறிவிப்புச் சேவையும் விசை சேமிக்க Secret Service அல்லது KWallet உம் தேவை. மாதிரிப் பட்டியல் வெறுமையாக இருந்தால் சேவையகத்தைத் தொடங்கி **Refresh** அழுத்தவும். **Text only** வந்தால் Whisper பார்க்கவும். Omarchy நிறுத்தும் குறுக்குவிசையைச் சோதித்து வழக்கமான பயனராக இயக்கவும்.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

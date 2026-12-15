@@ -53,7 +53,7 @@ Bue **Settings → Connection → Language**. Paw **Automatic** na kasa nsesa an
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Mia **Stop** wɔ adwumahyɛbea no anaa sistɛm tray mu ansa na woakyerɛw ahyɛde, sɛ wopɛ sɛ wugyae nkyɛmu a. <kbd>Esc</kbd> gyae adwuma sɛ ɔkwan tiawa no yɛ adwuma. Mia bio wɔ simasin baako mu na ɛde adwumahyɛbea no sie. Wɔ Hyprland so, hyehyɛ [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) anaa fa `opensky --stop`. Nea ayɛ dada no, Stop ntumi nsan mfa.
+Mia **Stop** wɔ adwumahyɛbea no anaa sistɛm tray mu ansa na woakyerɛw ahyɛde, sɛ wopɛ sɛ wugyae nkyɛmu a. <kbd>Esc</kbd> gyae adwuma sɛ ɔkwan tiawa no yɛ adwuma. Mia bio wɔ simasin baako mu na ɛde adwumahyɛbea no sie. Wɔ Hyprland so, hyehyɛ [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) anaa fa `opensky --stop`. Nea ayɛ dada no, Stop ntumi nsan mfa.
 
 ## Fa nne tɔ ade
 

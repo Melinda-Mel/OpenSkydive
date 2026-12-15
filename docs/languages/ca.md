@@ -51,7 +51,7 @@ Al Mac, ves a **Settings → Permissions → Microphone → Allow**. Si has dene
 > [!IMPORTANT]
 > **Stop** — Acaba la sessió des de la barra o la safata del sistema. Gemini Live i MiniCPM Live comparteixen l’àudio del micròfon i la pantalla principal fins i tot quan calles. MiniCPM processa el flux localment. **Listen automatically on launch** — Si actives aquesta opció, la compartició comença tan bon punt obres l’Opensky. Tanca les finestres privades i vigila les accions. [Privacitat i fluxos de dades](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Durant una tasca, prem una vegada per aturar-la i torna a prémer abans que passi un segon per amagar la barra. A Omarchy, afegeix les regles i dreceres flotants de la guia. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Durant una tasca, prem una vegada per aturar-la i torna a prémer abans que passi un segon per amagar la barra. A Omarchy, afegeix les regles i dreceres flotants de la guia. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Idioma i ordres locals
 

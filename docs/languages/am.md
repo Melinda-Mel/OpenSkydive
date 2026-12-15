@@ -53,7 +53,7 @@ Opensky በmacOS፣ Windows እና Linux ላይ መተግበሪያ ይከፍታ�
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-ከመጻፍዎ በፊት ልቀት ለማቆም ከአሞሌው ወይም ከትሪው **Stop** ይጫኑ። <kbd>Esc</kbd> አቋራጭ ከሠራ ሥራውን ያቆማል፣ በሰከንድ ውስጥ ዳግም መጫን አሞሌውን ይደብቃል። Hyprland ላይ [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) ያዋቅሩ ወይም `opensky --stop` ያስኪዱ። የተፈጸመ ጠቅታ ወይም ጽሑፍ በዚህ አይመለስም።
+ከመጻፍዎ በፊት ልቀት ለማቆም ከአሞሌው ወይም ከትሪው **Stop** ይጫኑ። <kbd>Esc</kbd> አቋራጭ ከሠራ ሥራውን ያቆማል፣ በሰከንድ ውስጥ ዳግም መጫን አሞሌውን ይደብቃል። Hyprland ላይ [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) ያዋቅሩ ወይም `opensky --stop` ያስኪዱ። የተፈጸመ ጠቅታ ወይም ጽሑፍ በዚህ አይመለስም።
 
 ## በድምፅ መግዛት
 

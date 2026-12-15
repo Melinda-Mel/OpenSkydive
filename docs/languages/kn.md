@@ -167,7 +167,7 @@ Opensky ಉಚಿತ. ಅಂತರ್ನಿರ್ಮಿತ ಆದೇಶ ಮತ�
 
 ಕ್ಲಿಕ್ ತಪ್ಪಿದರೆ ಖಾಲಿ ದಾಖಲೆ ತೆರೆದು ಸ್ಕೇಲ್ ಮತ್ತು ಫೋಕಸ್ ಪರೀಕ್ಷಿಸಿ. Hyprland ಗೆ XWayland, `grim`, `wtype`, `wlrctl` ಬೇಕು. ಇತರ Wayland ಪರಿಸರಗಳನ್ನು ಇನ್ನೂ ನಿಯಂತ್ರಿಸಲಾಗದು. Linux ಟ್ರೇಗೆ ಸ್ಥಿತಿ ಸೂಚನಾ ಸೇವೆ, ಕೀ ಉಳಿಸಲು Secret Service ಅಥವಾ KWallet ಬೇಕು. ಮಾದರಿ ಪಟ್ಟಿ ಖಾಲಿಯಾದರೆ ಸರ್ವರ್ ಆರಂಭಿಸಿ **Refresh** ಒತ್ತಿ. **Text only** ಕಂಡರೆ Whisper ಪರಿಶೀಲಿಸಿ. Omarchy ನಲ್ಲಿ ಮೊದಲು ನಿಲ್ಲಿಸುವ ಶಾರ್ಟ್‌ಕಟ್ ಪರೀಕ್ಷಿಸಿ, ಸಾಮಾನ್ಯ ಬಳಕೆದಾರನಾಗಿ ಚಲಾಯಿಸಿ.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

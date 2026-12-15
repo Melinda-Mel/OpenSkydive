@@ -51,7 +51,7 @@ Na Macu wybierz **Settings → Permissions → Microphone → Allow**. Jeśli do
 > [!IMPORTANT]
 > **Stop** — Zakończ sesję z paska lub z menu w obszarze powiadomień. Gemini Live i MiniCPM Live przesyłają dźwięk z mikrofonu oraz obraz z głównego ekranu także wtedy, gdy milczysz. MiniCPM przetwarza strumień lokalnie. **Listen automatically on launch** — Po włączeniu tej opcji udostępnianie rusza od razu przy otwarciu Opensky. Zamknij prywatne okna i obserwuj wykonywane działania. [Prywatność i przepływy danych](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Naciśnij raz podczas zadania, aby je przerwać, i drugi raz w ciągu sekundy, aby ukryć pasek. W Omarchy użyj reguł pływającego okna i skrótów opisanych w przewodniku. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Naciśnij raz podczas zadania, aby je przerwać, i drugi raz w ciągu sekundy, aby ukryć pasek. W Omarchy użyj reguł pływającego okna i skrótów opisanych w przewodniku. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Język i polecenia lokalne
 

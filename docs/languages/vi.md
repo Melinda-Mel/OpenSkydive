@@ -167,7 +167,7 @@ Thử thêm `next tab`, `zoom in`, `open downloads`, `select all` và `bold the 
 
 Nếu nhấp sai vị trí, kiểm tra tỷ lệ hiển thị và tiêu điểm bằng tài liệu trống. Hyprland cần XWayland, `grim`, `wtype` và `wlrctl`. Các môi trường Wayland khác chưa điều khiển được. Trên Linux, biểu tượng khay cần dịch vụ thông báo trạng thái, còn lưu khóa cần Secret Service hoặc KWallet. Nếu danh sách mô hình trống, khởi động máy chủ và nhấn **Refresh**. Thấy **Text only** thì kiểm tra Whisper. Hãy thử phím tắt dừng trên Omarchy và chạy bằng tài khoản thường.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

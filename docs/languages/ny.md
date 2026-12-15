@@ -53,7 +53,7 @@ Tsegulani **Settings → Connection → Language**. **Automatic** imasintha zila
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Dinani **Stop** pa bala kapena pa thireyi kutha kugawana musanalembe. <kbd>Esc</kbd> imayimitsa ntchito ngati njira yachidule ikugwira. Kuyidinanso mkati mwa sekondi kumabisa bala. Pa Hyprland ikani [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) kapena yendetsani `opensky --stop`. Zomwe zinachitika kale zimatsalabe.
+Dinani **Stop** pa bala kapena pa thireyi kutha kugawana musanalembe. <kbd>Esc</kbd> imayimitsa ntchito ngati njira yachidule ikugwira. Kuyidinanso mkati mwa sekondi kumabisa bala. Pa Hyprland ikani [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) kapena yendetsani `opensky --stop`. Zomwe zinachitika kale zimatsalabe.
 
 ## Kugula polankhula
 

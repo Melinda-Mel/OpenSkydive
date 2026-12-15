@@ -38,14 +38,15 @@ ipcRenderer.once("proposal", async (_, data) => {
         await image.decode();
       }
     } catch {
-      ipcRenderer.send("opensky:review", false);
+      ipcRenderer.send("openskydive:review", false);
       return;
     }
   }
-  ipcRenderer.send("opensky:painted");
+  ipcRenderer.send("openskydive:painted");
   for (const id of ["allow", "cancel"]) {
     document.getElementById(id).onclick = (event) => {
-      if (event.isTrusted) ipcRenderer.send("opensky:review", id === "allow");
+      if (event.isTrusted)
+        ipcRenderer.send("openskydive:review", id === "allow");
     };
   }
 });

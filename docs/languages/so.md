@@ -53,7 +53,7 @@ Fur **Settings → Connection → Language**. **Automatic** ayaa afafka isu bedd
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Dooro **Stop** baarka ama saxanka nidaamka si aad u joojiso gudbinta ka hor intaadan amar gudaha ah qorin. Hal riix oo <kbd>Esc</kbd> ah wuxuu joojiyaa hawsha haddii furaha guud shaqeeyo. Riixidda labaad ilbiriqsiga gudihiis waxay qarisaa baarka. Hyprland ku deji [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) ama socodsii `opensky --stop`. Gujin ama qoraal dhacay dib ugama noqdaan.
+Dooro **Stop** baarka ama saxanka nidaamka si aad u joojiso gudbinta ka hor intaadan amar gudaha ah qorin. Hal riix oo <kbd>Esc</kbd> ah wuxuu joojiyaa hawsha haddii furaha guud shaqeeyo. Riixidda labaad ilbiriqsiga gudihiis waxay qarisaa baarka. Hyprland ku deji [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) ama socodsii `opensky --stop`. Gujin ama qoraal dhacay dib ugama noqdaan.
 
 ## Cod ku dukaamayso
 

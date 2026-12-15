@@ -167,7 +167,7 @@ Ekran yoki mikrofon uzatilayotgan bo‘lsa, avval **Stop** tugmasini bosing. `op
 
 Bosish joyi siljisa, bo‘sh hujjatda ekran masshtabi va fokusni tekshiring. Hyprland uchun XWayland, `grim`, `wtype`, `wlrctl` kerak. Boshqa Wayland ish stollarini boshqarish hali mavjud emas. Linux tepsisiga holat xabarchisi, kalit saqlashga Secret Service yoki KWallet kerak. Modellar ro‘yxati bo‘sh bo‘lsa, serverni yoqib **Refresh** bosing. **Text only** chiqsa Whisper’ni tekshiring. Omarchy’da to‘xtatish tugmasini oldin sinang va oddiy foydalanuvchi sifatida ishlating.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

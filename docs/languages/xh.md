@@ -53,7 +53,7 @@ Vula **Settings → Connection → Language**. Shiya **Automatic** xa utshintsha
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Cofa **Stop** ebharini okanye kwitreyi ukuvala umsinga ngaphambi kokuchwetheza umyalelo wasekhompyutheni. <kbd>Esc</kbd> imisa umsebenzi xa isinqumli sisebenza. Ukuyicofa kwakhona ngomzuzwana omnye kufihla ibha. KwiHyprland seta [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) okanye sebenzisa `opensky --stop`. Ukucofa okanye ukubhala osekwenzekile kuhlala kunjalo.
+Cofa **Stop** ebharini okanye kwitreyi ukuvala umsinga ngaphambi kokuchwetheza umyalelo wasekhompyutheni. <kbd>Esc</kbd> imisa umsebenzi xa isinqumli sisebenza. Ukuyicofa kwakhona ngomzuzwana omnye kufihla ibha. KwiHyprland seta [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) okanye sebenzisa `opensky --stop`. Ukucofa okanye ukubhala osekwenzekile kuhlala kunjalo.
 
 ## Thenga ngelizwi
 

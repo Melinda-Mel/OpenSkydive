@@ -1,10 +1,10 @@
 {
-  "name": "opensky",
-  "productName": "Opensky",
+  "name": "openskydive",
+  "productName": "OpenSkydive",
   "version": "0.7.0",
   "private": true,
   "description": "Control your desktop by voice or text",
-  "author": "Saad Kamal and Opensky contributors",
+  "author": "Ilenia",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
@@ -14,7 +14,7 @@
     "smoke": "node scripts/start.js scripts/smoke.js",
     "check": "prettier --check app scripts test package.json && node --test",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='OpenSkydive-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",
@@ -28,20 +28,13 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "app.openskydive.desktop",
     "files": [
       "app/**",
       "assets/**",
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "npmRebuild": false,
-    "publish": {
-      "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
-    },
     "mac": {
       "target": [
         "zip",
@@ -54,7 +47,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
+        "NSMicrophoneUsageDescription": "OpenSkydive listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -85,7 +78,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "opensky",
+      "executableName": "openskydive",
       "files": [
         "app/**",
         "assets/**",
@@ -94,11 +87,11 @@
         "!node_modules/@koromix/**"
       ],
       "extraResources": [
-        "packaging/omarchy/opensky.lua",
+        "packaging/omarchy/openskydive.lua",
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "OpenSkydive-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -110,7 +103,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "OpenSkydive-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {
@@ -123,20 +116,11 @@
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
-    "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
   },
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
-  },
-  "homepage": "https://github.com/saadkamal/opensky",
-  "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
-  },
   "engines": {
     "node": ">=22.13.0"
   },

@@ -53,7 +53,7 @@ Fungolá **Settings → Connection → Language**. Tiká **Automatic** mpo na ko
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Finá **Stop** na barre to esika ya bilembo mpo na kokata bokaboli liboso ya kokoma. <kbd>Esc</kbd> etɛlɛmisaka mosala soki nzela ya mokuse esalaka. Kofina yango lisusu na segɔnde moko ebombaka barre. Na Hyprland tyá [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) to bandisá `opensky --stop`. Misala oyo esalemi esili.
+Finá **Stop** na barre to esika ya bilembo mpo na kokata bokaboli liboso ya kokoma. <kbd>Esc</kbd> etɛlɛmisaka mosala soki nzela ya mokuse esalaka. Kofina yango lisusu na segɔnde moko ebombaka barre. Na Hyprland tyá [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) to bandisá `opensky --stop`. Misala oyo esalemi esili.
 
 ## Kosomba na mongongo
 

@@ -167,7 +167,7 @@ Opensky ਮੁਫ਼ਤ ਹੈ। ਅੰਦਰੂਨੀ ਕਮਾਂਡਾਂ �
 
 ਗ਼ਲਤ ਥਾਂ ਕਲਿੱਕ ਹੋਵੇ ਤਾਂ ਖ਼ਾਲੀ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਸਕੇਲ ਅਤੇ ਫੋਕਸ ਪਰਖੋ। Hyprland ਨੂੰ XWayland, `grim`, `wtype`, `wlrctl` ਚਾਹੀਦੇ ਹਨ। ਹੋਰ Wayland ਡੈਸਕਟਾਪ ਹਾਲੇ ਕੰਟਰੋਲ ਨਹੀਂ ਹੁੰਦੇ। Linux ਟਰੇ ਲਈ ਸਟੇਟਸ ਸੇਵਾ, ਕੁੰਜੀ ਲਈ Secret Service ਜਾਂ KWallet ਚਾਹੀਦੀ ਹੈ। ਮਾਡਲ ਸੂਚੀ ਖ਼ਾਲੀ ਹੋਵੇ ਤਾਂ ਸਰਵਰ ਚਾਲੂ ਕਰਕੇ **Refresh** ਕਰੋ। **Text only** ਹੋਵੇ ਤਾਂ Whisper ਜਾਂਚੋ। Omarchy ਵਿੱਚ ਰੋਕਣ ਦਾ ਸ਼ਾਰਟਕੱਟ ਪਹਿਲਾਂ ਪਰਖੋ ਅਤੇ ਆਮ ਵਰਤੋਂਕਾਰ ਨਾਲ ਚਲਾਓ।
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

@@ -53,7 +53,7 @@ Vhura **Settings → Connection → Language**. Shandisa **Automatic** kuchinja 
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Dzvanya **Stop** mubha kana mutireyi kuti upedze kugovera usati wanyora murayiro. <kbd>Esc</kbd> inomisa basa kana chidimburiso chichishanda. Kudzvanya kechipiri musekondi imwe kunovanza bha. PaHyprland ronga [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) kana mhanyisa `opensky --stop`. Zvakatotumirwa zvinoramba zviripo.
+Dzvanya **Stop** mubha kana mutireyi kuti upedze kugovera usati wanyora murayiro. <kbd>Esc</kbd> inomisa basa kana chidimburiso chichishanda. Kudzvanya kechipiri musekondi imwe kunovanza bha. PaHyprland ronga [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) kana mhanyisa `opensky --stop`. Zvakatotumirwa zvinoramba zviripo.
 
 ## Kutenga nezwi
 

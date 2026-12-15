@@ -53,7 +53,7 @@ Ubbil **Settings → Connection → Language**. Tànnal **Automatic** ngir soppi
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Bësal **Stop** ci barr bi walla ci bérabu màndarga yi ngir taxawal séddoo laata ngay bind. <kbd>Esc</kbd> dafay taxawal liggéey su gàttal bi doxee. Bës ko beneen yoon ci benn saa ngir nëbb barr bi. Ci Hyprland, tëral [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) walla tambali `opensky --stop`. Li mu jëf ba noppi du dellu ginnaaw.
+Bësal **Stop** ci barr bi walla ci bérabu màndarga yi ngir taxawal séddoo laata ngay bind. <kbd>Esc</kbd> dafay taxawal liggéey su gàttal bi doxee. Bës ko beneen yoon ci benn saa ngir nëbb barr bi. Ci Hyprland, tëral [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) walla tambali `opensky --stop`. Li mu jëf ba noppi du dellu ginnaaw.
 
 ## Jënd ak sa baat
 

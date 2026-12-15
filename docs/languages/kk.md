@@ -167,7 +167,7 @@ Opensky тегін. Кіріктірілген пәрмендер мен жер�
 
 Шерту нысанаға тимесе, бос құжатта масштаб пен фокусты тексеріңіз. Hyprland үшін XWayland, `grim`, `wtype`, `wlrctl` қажет. Басқа Wayland орталарын басқару әзірге қолжетімсіз. Linux жүйесінде науа белгішесіне күй хабарландыру қызметі, кілт сақтауға Secret Service не KWallet керек. Модельдер тізімі бос болса, серверді қосып **Refresh** басыңыз. **Text only** болса, Whisper тексеріңіз. Omarchy тоқтату пернесін алдын ала сынап, қолданбаны қарапайым пайдаланушымен қосыңыз.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

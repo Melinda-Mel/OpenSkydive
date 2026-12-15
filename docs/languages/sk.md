@@ -51,7 +51,7 @@ Na Macu vyberte **Settings → Permissions → Microphone → Allow**. Ak ste pr
 > [!IMPORTANT]
 > **Stop** — Ukončite reláciu z lišty alebo z ponuky v oblasti oznámení. Gemini Live a MiniCPM Live zdieľajú zvuk mikrofónu a hlavnú obrazovku aj počas ticha. MiniCPM spracúva prenos lokálne. **Listen automatically on launch** — Po zapnutí tejto voľby sa zdieľanie spustí pri otvorení Opensky. Zatvorte súkromné okná a sledujte vykonávané akcie. [Súkromnosť a toky údajov](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Počas úlohy stlačte raz na zastavenie a znova do jednej sekundy na skrytie lišty. V Omarchy použite pravidlá plávajúceho okna a skratky z príručky. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Počas úlohy stlačte raz na zastavenie a znova do jednej sekundy na skrytie lišty. V Omarchy použite pravidlá plávajúceho okna a skratky z príručky. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Jazyk a lokálne príkazy
 

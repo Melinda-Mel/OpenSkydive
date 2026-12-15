@@ -51,7 +51,7 @@ Valitse Macissa **Settings → Permissions → Microphone → Allow**. Jos olet 
 > [!IMPORTANT]
 > **Stop** — Lopeta istunto palkista tai ilmaisinalueen valikosta. Gemini Live ja MiniCPM Live lähettävät mikrofonin ääntä ja ensisijaisen näytön kuvaa myös hiljaisuuden aikana. MiniCPM käsittelee lähetteen paikallisesti. **Listen automatically on launch** — Kun asetus on käytössä, jakaminen alkaa heti Opensky-sovelluksen avautuessa. Sulje yksityiset ikkunat ja seuraa toimintoja. [Yksityisyys ja tietolähteet](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Keskeytä tehtävä painamalla kerran ja piilota palkki painamalla uudelleen sekunnin sisällä. Omarchyssa käytä oppaan kelluvan ikkunan sääntöjä ja pikanäppäimiä. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Keskeytä tehtävä painamalla kerran ja piilota palkki painamalla uudelleen sekunnin sisällä. Omarchyssa käytä oppaan kelluvan ikkunan sääntöjä ja pikanäppäimiä. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Kieli ja paikalliset komennot
 

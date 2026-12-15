@@ -227,11 +227,6 @@ async function media(kind, arg) {
   return kind === "crop" ? c.toDataURL() : c.toDataURL("image/jpeg", 0.78);
 }
 sky.on("ui", async (name, data) => {
-  if (name === "updateProgress") {
-    $("checkUpdates").disabled = !!data;
-    $("updateStatus").textContent = data || tr("Updates from GitHub");
-    return;
-  }
   switch (name) {
     case "setup":
       input.value = data;

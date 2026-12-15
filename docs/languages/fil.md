@@ -167,7 +167,7 @@ Pinapalitan ng `screenshot` ng larawan ang laman ng clipboard. Nagsa-save ang `r
 
 Subukan ang focus at display scaling sa isang blangkong dokumento kung mali ang click. Umaasa ang Hyprland sa XWayland, `grim`, `wtype`, at `wlrctl`. Hindi pa kontrolado ang ibang Wayland desktop. Sa Linux, kailangan ng status notifier para sa tray, at Secret Service o KWallet para makapag-save ng key. Kung walang modelo, simulan ang lokal na server at pindutin ang **Refresh**. Sa **Text only**, suriin ang Whisper. Subukan muna ang stop shortcut sa Omarchy at tumakbo bilang regular na user.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

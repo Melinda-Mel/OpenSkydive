@@ -53,7 +53,7 @@ Fungura **Settings → Connection → Language**. Koresha **Automatic** guhindur
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Kanda **Stop** ku murongo cyangwa mu gace ka sisitemu kugira ngo urangize gusangira mbere yo kwandika. <kbd>Esc</kbd> ihagarika umurimo niba ihinanzira rikora. Kuyikanda bwa kabiri mu isegonda bihisha umurongo. Kuri Hyprland koresha [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) cyangwa `opensky --stop`. Igikorwa cyabaye kigumaho.
+Kanda **Stop** ku murongo cyangwa mu gace ka sisitemu kugira ngo urangize gusangira mbere yo kwandika. <kbd>Esc</kbd> ihagarika umurimo niba ihinanzira rikora. Kuyikanda bwa kabiri mu isegonda bihisha umurongo. Kuri Hyprland koresha [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) cyangwa `opensky --stop`. Igikorwa cyabaye kigumaho.
 
 ## Kugura ukoresheje ijwi
 

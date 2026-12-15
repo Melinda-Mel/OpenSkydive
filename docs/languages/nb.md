@@ -51,7 +51,7 @@ På Mac velger du **Settings → Permissions → Microphone → Allow**. Hvis du
 > [!IMPORTANT]
 > **Stop** — Avslutt økten fra linjen eller menyen i systemstatusfeltet. Gemini Live og MiniCPM Live deler mikrofonlyd og hovedskjermen selv når du er stille. MiniCPM behandler strømmen lokalt. **Listen automatically on launch** — Med denne innstillingen starter delingen med en gang du åpner Opensky. Lukk private vinduer og følg med på handlingene. [Personvern og datastrømme](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Trykk én gang under en oppgave for å stoppe og igjen innen et sekund for å skjule linjen. På Omarchy bruker du reglene for flytende vindu og hurtigtastene fra veiledningen. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Trykk én gang under en oppgave for å stoppe og igjen innen et sekund for å skjule linjen. På Omarchy bruker du reglene for flytende vindu og hurtigtastene fra veiledningen. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Språk og lokale kommandoer
 

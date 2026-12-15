@@ -51,7 +51,7 @@ Pe Mac, alege **Settings → Permissions → Microphone → Allow**. Dacă ai re
 > [!IMPORTANT]
 > **Stop** — Încheie sesiunea din bară sau din meniul zonei de notificare. Gemini Live și MiniCPM Live transmit sunetul microfonului și imaginea ecranului principal chiar și atunci când taci. MiniCPM prelucrează fluxul local. **Listen automatically on launch** — Cu această setare activată, transmiterea începe când deschizi Opensky. Închide ferestrele private și urmărește acțiunile. [Confidențialitatea și fluxurile de date](../../SECURITY.md)
 
-<kbd>Esc</kbd> — Apasă o dată în timpul unei sarcini pentru a o opri și încă o dată în cel mult o secundă pentru a ascunde bara. Pe Omarchy, folosește regulile pentru fereastra flotantă și scurtăturile din ghid. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
+<kbd>Esc</kbd> — Apasă o dată în timpul unei sarcini pentru a o opri și încă o dată în cel mult o secundă pentru a ascunde bara. Pe Omarchy, folosește regulile pentru fereastra flotantă și scurtăturile din ghid. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/openskydive.lua)
 
 ### Limbă și comenzi locale
 

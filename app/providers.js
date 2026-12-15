@@ -20,7 +20,7 @@ const slots = {
 const variables = {
   api: "OPENAI_API_KEY",
   vercel: "AI_GATEWAY_API_KEY",
-  custom: "OPENSKY_CUSTOM_API_KEY",
+  custom: "OPENSKYDIVE_CUSTOM_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
@@ -52,15 +52,16 @@ function modelSettings(config, env = process.env) {
   return {
     ...defaults,
     ollama: config.model || defaults.ollama,
-    api: env.OPENSKY_MODEL || defaults.api,
+    api: env.OPENSKYDIVE_MODEL || defaults.api,
     ...config.models,
   };
 }
 // A custom key only applies to its configured root, including any tenant path.
 function customEnvRoot(env) {
-  if (!env.OPENSKY_CUSTOM_API_KEY || !env.OPENSKY_CUSTOM_BASE_URL) return "";
+  if (!env.OPENSKYDIVE_CUSTOM_API_KEY || !env.OPENSKYDIVE_CUSTOM_BASE_URL)
+    return "";
   try {
-    return normalizeBaseUrl(env.OPENSKY_CUSTOM_BASE_URL);
+    return normalizeBaseUrl(env.OPENSKYDIVE_CUSTOM_BASE_URL);
   } catch {
     return "";
   }
@@ -92,7 +93,15 @@ function readKey(id, config, storage, env = process.env) {
   if (variable) return env[variable];
   const value = config[slots[id]];
   if (!value) return "";
-  const secret = storage.decryptString(Buffer.from(value, "base64"));
+  let secret;
+  try {
+    secret = storage.decryptString(Buffer.from(value, "base64"));
+  } catch {
+    // A key encrypted under another build's Keychain entry (for example after
+    // the app was renamed) cannot be read. Treat it as missing so the user
+    // can enter it again instead of failing every request.
+    return "";
+  }
   if (id !== "custom") return secret;
   // Also check at use time in case the preferences file was edited directly.
   const prefix = config.customBaseUrl + "\n";
@@ -170,7 +179,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
       )
         throw Error(
           id === "custom"
-            ? "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY."
+            ? "Unlock the system key store or set both OPENSKYDIVE_CUSTOM_BASE_URL and OPENSKYDIVE_CUSTOM_API_KEY."
             : "Unlock the system key store or set " + variables[id] + ".",
         );
       const secret = id === "custom" ? next.customBaseUrl + "\n" + key : key;

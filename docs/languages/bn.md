@@ -167,7 +167,7 @@ Opensky বিনামূল্যে। স্থানীয় মডেল 
 
 ক্লিকের অবস্থান ভুল হলে ফাঁকা নথিতে স্কেল ও ফোকাস দেখুন। Hyprland-এ XWayland, `grim`, `wtype`, `wlrctl` লাগে। অন্য Wayland ডেস্কটপ এখনও সমর্থিত নয়। Linux ট্রের জন্য স্ট্যাটাস নোটিফায়ার ও কী সংরক্ষণে Secret Service বা KWallet লাগে। মডেল তালিকা খালি হলে সার্ভার চালু করে **Refresh** চাপুন। **Text only** এলে Whisper দেখুন। Omarchy-তে আগে থামানোর শর্টকাট পরীক্ষা করুন এবং সাধারণ ব্যবহারকারী হিসেবে চালান।
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

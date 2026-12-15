@@ -53,7 +53,7 @@ Mac irratti **Settings → Permissions → Microphone → Allow** filadhaa. Hayy
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Qoodinsa dhaabuuf barruu ykn bakka mallattoolee sirnaa keessaa **Stop** tuqaa. Furtuun gabaabaan yoo hojjete, <kbd>Esc</kbd> hojii dhaaba. Sekondii tokko keessatti irra deebi’anii tuquun barruu dhoksa. Hyprland irratti [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) qindeessaa ykn `opensky --stop` kaasaa. Gocha raawwatame duubatti hin deebisu.
+Qoodinsa dhaabuuf barruu ykn bakka mallattoolee sirnaa keessaa **Stop** tuqaa. Furtuun gabaabaan yoo hojjete, <kbd>Esc</kbd> hojii dhaaba. Sekondii tokko keessatti irra deebi’anii tuquun barruu dhoksa. Hyprland irratti [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) qindeessaa ykn `opensky --stop` kaasaa. Gocha raawwatame duubatti hin deebisu.
 
 ## Sagaleedhaan bituu
 

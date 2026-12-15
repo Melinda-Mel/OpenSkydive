@@ -53,7 +53,7 @@ Vula **Settings → Connection → Language**. Shiya **Automatic** uma ushintsha
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Cindezela **Stop** kubha noma kuthreyi ukuze uqede ukusakaza ngaphambi kokuthayipha. <kbd>Esc</kbd> imisa umsebenzi uma isinqamuleli sisebenza. Ukuchofoza futhi phakathi komzuzwana kufihla ibha. Ku-Hyprland setha [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) noma sebenzisa `opensky --stop`. Izinyathelo esezenzekile azibuyiselwa emuva.
+Cindezela **Stop** kubha noma kuthreyi ukuze uqede ukusakaza ngaphambi kokuthayipha. <kbd>Esc</kbd> imisa umsebenzi uma isinqamuleli sisebenza. Ukuchofoza futhi phakathi komzuzwana kufihla ibha. Ku-Hyprland setha [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) noma sebenzisa `opensky --stop`. Izinyathelo esezenzekile azibuyiselwa emuva.
 
 ## Ukuthenga ngezwi
 

@@ -53,7 +53,7 @@ Mac-da **Settings → Permissions → Microphone → Allow** seçin. İcazə rə
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Aktiv paylaşımı bağlamaq üçün paneldə və ya sistem sahəsində **Stop** basın. Qlobal qısayol işləyirsə, <kbd>Esc</kbd> işi dayandırır və bir saniyə içində ikinci basma paneli gizlədir. Hyprland-da [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) təyin edin və ya `opensky --stop` icra edin. Artıq icra edilmiş klik və yazılar geri alınmır.
+Aktiv paylaşımı bağlamaq üçün paneldə və ya sistem sahəsində **Stop** basın. Qlobal qısayol işləyirsə, <kbd>Esc</kbd> işi dayandırır və bir saniyə içində ikinci basma paneli gizlədir. Hyprland-da [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) təyin edin və ya `opensky --stop` icra edin. Artıq icra edilmiş klik və yazılar geri alınmır.
 
 ## Səslə alış-veriş
 

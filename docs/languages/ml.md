@@ -167,7 +167,7 @@ Opensky സൗജന്യമാണ്. ഉൾപ്പെടുത്തിയ 
 
 ക്ലിക്ക് സ്ഥാനം തെറ്റിയാൽ ശൂന്യ ഡോക്യുമെന്റിൽ ഡിസ്പ്ലേ സ്കേലും ഫോക്കസും പരിശോധിക്കുക. Hyprland-ന് XWayland, `grim`, `wtype`, `wlrctl` ആവശ്യമാണ്. മറ്റു Wayland ഡെസ്ക്ടോപ്പുകൾ ഇതുവരെ നിയന്ത്രിക്കാനാവില്ല. Linux ട്രേയ്ക്ക് സ്റ്റാറ്റസ് സേവനവും കീ സേവ് ചെയ്യാൻ Secret Service അല്ലെങ്കിൽ KWallet-ഉം വേണം. മോഡൽ പട്ടിക ശൂന്യമെങ്കിൽ സെർവർ തുടങ്ങി **Refresh** അമർത്തുക. **Text only** കണ്ടാൽ Whisper പരിശോധിക്കുക. Omarchy-യിൽ ആദ്യം നിർത്താനുള്ള ഷോർട്ട്കട്ട് പരിശോധിച്ച് സാധാരണ ഉപയോക്താവായി പ്രവർത്തിപ്പിക്കുക.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

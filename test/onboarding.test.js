@@ -322,3 +322,19 @@ test("Mac builds include microphone usage text and an audio-input entitlement fo
     );
   }
 });
+test("an unreadable keychain secret counts as missing instead of throwing", () => {
+  const storage = {
+    decryptString() {
+      throw Error("decrypt failed");
+    },
+  };
+  assert.equal(
+    readKey(
+      "gemini",
+      { geminiSecret: Buffer.from("old").toString("base64") },
+      storage,
+      {},
+    ),
+    "",
+  );
+});

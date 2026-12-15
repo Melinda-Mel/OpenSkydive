@@ -167,7 +167,7 @@ Opensky मोफत आहे. अंगभूत आज्ञा आणि स
 
 क्लिक चुकत असल्यास रिकाम्या दस्तऐवजात स्केल आणि फोकस तपासा. Hyprland ला XWayland, `grim`, `wtype`, `wlrctl` लागतात. इतर Wayland डेस्कटॉपचे नियंत्रण अजून उपलब्ध नाही. Linux ट्रेसाठी स्थिती सूचना सेवा व किल्लीसाठी Secret Service किंवा KWallet लागते. मॉडेल यादी रिकामी असल्यास सर्व्हर सुरू करून **Refresh** करा. **Text only** दिसल्यास Whisper तपासा. Omarchy मध्ये थांबवण्याचा शॉर्टकट आधी तपासा आणि सामान्य वापरकर्ता म्हणून चालवा.
 
-[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
+[Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/openskydive.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 <a id="build-from-source"></a>
 

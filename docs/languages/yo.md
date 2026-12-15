@@ -53,7 +53,7 @@ Lórí Mac, yan **Settings → Permissions → Microphone → Allow**. Bí a kò
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Tẹ **Stop** lórí igi tàbí ní àgbègbè àmì ètò láti parí pínpín kí o tó kọ àṣẹ. <kbd>Esc</kbd> dá iṣẹ́ dúró bí abuja bá ṣiṣẹ́. Tẹ̀ ẹ́ lẹ́ẹ̀kejì láàárín ìṣẹ́jú àáyá kan láti bo igi. Lórí Hyprland ṣètò [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) tàbí ṣiṣẹ́ `opensky --stop`. Ìṣe tó ti ṣẹlẹ̀ kò padà sẹ́yìn.
+Tẹ **Stop** lórí igi tàbí ní àgbègbè àmì ètò láti parí pínpín kí o tó kọ àṣẹ. <kbd>Esc</kbd> dá iṣẹ́ dúró bí abuja bá ṣiṣẹ́. Tẹ̀ ẹ́ lẹ́ẹ̀kejì láàárín ìṣẹ́jú àáyá kan láti bo igi. Lórí Hyprland ṣètò [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) tàbí ṣiṣẹ́ `opensky --stop`. Ìṣe tó ti ṣẹlẹ̀ kò padà sẹ́yìn.
 
 ## Rírà pẹ̀lú ohùn
 

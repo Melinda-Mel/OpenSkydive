@@ -53,7 +53,7 @@ Mac’te **Settings → Permissions → Microphone → Allow** seçeneğini kull
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Yerel komutları yazmadan önce etkin akışı kapatmak için çubuktan veya sistem tepsisinden **Stop** seçin. Genel kısayollar çalışıyorsa <kbd>Esc</kbd> görevi durdurur, bir saniye içinde ikinci kez basmak çubuğu gizler. Hyprland’da [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) kısayolunu tanımlayın veya `opensky --stop` çalıştırın. Gönderilmiş tuş vuruşları ve tıklamalar geri alınmaz.
+Yerel komutları yazmadan önce etkin akışı kapatmak için çubuktan veya sistem tepsisinden **Stop** seçin. Genel kısayollar çalışıyorsa <kbd>Esc</kbd> görevi durdurur, bir saniye içinde ikinci kez basmak çubuğu gizler. Hyprland’da [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) kısayolunu tanımlayın veya `opensky --stop` çalıştırın. Gönderilmiş tuş vuruşları ve tıklamalar geri alınmaz.
 
 ## Sesle alışveriş
 

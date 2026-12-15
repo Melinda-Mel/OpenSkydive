@@ -8,9 +8,9 @@ const { endpoint } = require("../app/local-services");
 
 test("allow only named folders and apps, including polite spoken requests", () => {
   for (const [input, name] of [
-    ["Hey Opensky, can you open Chrome?", "chrome"],
-    ["Hey, Open Sky, can you open Chrome?", "chrome"],
-    ["Opensky, please open my Downloads folder.", "downloads"],
+    ["Hey OpenSkydive, can you open Chrome?", "chrome"],
+    ["Hey, Open Skydive, can you open Chrome?", "chrome"],
+    ["OpenSkydive, please open my Downloads folder.", "downloads"],
     ["Open the desktop", "desktop"],
     ["Open my documents", "documents"],
     ["Could you open pictures, please?", "pictures"],
@@ -33,7 +33,7 @@ test("allow only named folders and apps, including polite spoken requests", () =
     "open downloads and erase them",
     "double click the second one",
     "open my work folder",
-    "Hey, Open Sky, don't open Chrome",
+    "Hey, Open Skydive, don’t open Chrome",
     "scroll down, then go back up",
     "go to the next tab and close it",
     "switch to the previous tab if it is open",

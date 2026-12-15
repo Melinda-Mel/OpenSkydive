@@ -53,7 +53,7 @@ Mepee **Settings → Connection → Language**. Hapụ **Automatic** ka asụs�
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Pịa **Stop** n’ogwe ma ọ bụ n’ebe ngosi iji mechie nkekọrịta tupu ide iwu. <kbd>Esc</kbd> na-akwụsị ọrụ ma ụzọ mkpirisi na-arụ ọrụ. Ịpị ya ọzọ n’ime otu sekọnd na-ezo ogwe. Na Hyprland, dozie [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) ma ọ bụ gbaa `opensky --stop`. Ihe a pịrị ma ọ bụ e dere agaghị alaghachi azụ site na ya.
+Pịa **Stop** n’ogwe ma ọ bụ n’ebe ngosi iji mechie nkekọrịta tupu ide iwu. <kbd>Esc</kbd> na-akwụsị ọrụ ma ụzọ mkpirisi na-arụ ọrụ. Ịpị ya ọzọ n’ime otu sekọnd na-ezo ogwe. Na Hyprland, dozie [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) ma ọ bụ gbaa `opensky --stop`. Ihe a pịrị ma ọ bụ e dere agaghị alaghachi azụ site na ya.
 
 ## Jiri olu zụọ ihe
 

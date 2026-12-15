@@ -53,7 +53,7 @@ Bula **Settings → Connection → Language**. Sebelisa **Automatic** ho fetola 
 
 [**`open downloads` · `next tab` · `zoom in` · `a little more`**](../commands.md)
 
-Tobetsa **Stop** bareng kapa tereing ho emisa ho arolelana pele u thaepa. <kbd>Esc</kbd> e emisa mosebetsi haeba tsela e khaoletsang e sebetsa. Tobetsa hape ka motsotsoana ho pata bara. Ho Hyprland seta [Super + Alt + Esc](../../packaging/omarchy/opensky.lua) kapa sebelisa `opensky --stop`. Liketso tse seng li entsoe li sala joalo.
+Tobetsa **Stop** bareng kapa tereing ho emisa ho arolelana pele u thaepa. <kbd>Esc</kbd> e emisa mosebetsi haeba tsela e khaoletsang e sebetsa. Tobetsa hape ka motsotsoana ho pata bara. Ho Hyprland seta [Super + Alt + Esc](../../packaging/omarchy/openskydive.lua) kapa sebelisa `opensky --stop`. Liketso tse seng li entsoe li sala joalo.
 
 ## Reka ka lentsoe
 

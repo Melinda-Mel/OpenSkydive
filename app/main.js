@@ -53,7 +53,6 @@ const {
   liveModels,
   defaults,
 } = require("./providers");
-const { Updates } = require("./updates");
 const { permissions, requestMicrophone } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { Visibility, watchActiveWindow } = require("./visibility");
@@ -170,19 +169,18 @@ const guard = new Guard({
 });
 const permissionState = () =>
   permissions(process.platform, systemPreferences, driver.hypr);
-const updates = new Updates({
-  app,
-  dialog,
-  shell,
-  Notification,
-  busy: () => busy || voice,
-  beforeRestart: () => stop(),
-  progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
-    ui("updateProgress", text);
-  },
-});
-ipcMain.handle("checkUpdates", () => updates.check());
+// This is a self-built app with no remote release channel: the only update
+// path is rebuilding and reinstalling it, so the button just shows the build.
+async function showVersion() {
+  await dialog.showMessageBox({
+    type: "info",
+    title: "OpenSkydive",
+    message: "OpenSkydive " + app.getVersion(),
+    detail: "Local build. To update it, rebuild and reinstall it on this Mac.",
+    buttons: ["OK"],
+  });
+}
+ipcMain.handle("checkUpdates", showVersion);
 // Like update checks, pointer tolerance is available without a provider.
 ipcMain.handle("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
@@ -190,17 +188,10 @@ ipcMain.handle("pointerMode", (_, mode) => {
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
 });
-ipcMain.handle("automaticUpdates", (_, enabled) => {
-  const next = { ...config, automaticUpdates: enabled === true };
-  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
-  config = next;
-  updates.schedule(next.automaticUpdates);
-});
 function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: !!config.automaticUpdates,
     provider: provider(),
     locale,
     fallbackProvider: availableKey(config) || "gemini",
@@ -342,22 +333,22 @@ function stop(message = "") {
   live = null;
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Opensky");
+  tray?.setToolTip("OpenSkydive");
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("OpenSkydive · Sharing screen and microphone")
+    : tr("OpenSkydive · Listening");
 }
 function finish(message) {
   if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
   guard.reset();
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : "OpenSkydive");
   disarm();
   busy = false;
   status(message);
@@ -580,7 +571,7 @@ async function execute(steps, localOnly) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        "OpenSkydive-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = "Saved " + (localOnly ? file : path.basename(file));
@@ -714,7 +705,7 @@ function connect() {
   let settled;
   function prepare() {
     if (visibility.park()) {
-      tray.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      tray.setToolTip(voice ? listeningTip() : tr("OpenSkydive · Working"));
       settled = delay(55);
     }
   }
@@ -990,7 +981,6 @@ function cleanup() {
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
   clearTimeout(clearMarks);
-  updates.schedule(false);
   live?.close();
   live = null;
   auth?.close();
@@ -1037,6 +1027,36 @@ else
     if (mac) discoverMacPrograms();
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");
+    // First run under the new name: carry over the settings (including the
+    // saved provider key) from the old Opensky data folder once.
+    const legacyConfig = path.join(
+      app.getPath("appData"),
+      "Opensky",
+      "preferences.json",
+    );
+    if (!fs.existsSync(configPath) && fs.existsSync(legacyConfig)) {
+      try {
+        const old = JSON.parse(fs.readFileSync(legacyConfig, "utf8"));
+        if (old && typeof old === "object") {
+          // Secrets were sealed with the old app name's Keychain key, so they
+          // cannot be opened here. Drop them and let the user enter the key
+          // once in Settings instead of keeping unreadable ciphertext.
+          for (const slot of [
+            "secret",
+            "gatewaySecret",
+            "customSecret",
+            "routerSecret",
+            "geminiSecret",
+          ])
+            delete old[slot];
+        }
+        fs.mkdirSync(path.dirname(configPath), { recursive: true });
+        fs.writeFileSync(configPath, JSON.stringify(old), { mode: 0o600 });
+        fs.chmodSync(configPath, 0o600);
+      } catch (e) {
+        console.warn("Could not migrate old preferences.", e);
+      }
+    }
     if (fs.existsSync(configPath)) {
       try {
         const saved = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -1090,18 +1110,15 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("Opensky");
+    tray.setToolTip("OpenSkydive");
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: tr("Show Opensky"), click: show },
+        { label: tr("Show OpenSkydive"), click: show },
         { label: tr("Stop"), click: () => stop() },
-        { label: tr("Check for Updates…"), click: () => updates.check() },
-        { type: "separator" },
-        { label: tr("Quit Opensky"), click: () => app.quit() },
+        { label: tr("Quit OpenSkydive"), click: () => app.quit() },
       ]),
     );
     tray.on("click", show);
-    updates.schedule(config.automaticUpdates);
     app.on("activate", show);
     app.on("second-instance", (_, argv) => {
       if (argv.includes("--stop")) {
