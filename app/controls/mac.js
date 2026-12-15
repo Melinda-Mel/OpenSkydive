@@ -12,6 +12,10 @@ const roles = new Map([
   ["AXRadioButton", "radio"],
   ["AXMenuItem", "menuitem"],
   ["AXSwitch", "switch"],
+  ["AXPopUpButton", "popupbutton"],
+  ["AXMenuButton", "menubutton"],
+  ["AXSlider", "slider"],
+  ["AXDisclosureTriangle", "disclosure"],
 ]);
 const containers = new Set([
   "AXGroup",
@@ -34,6 +38,11 @@ const containers = new Set([
 ]);
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
+// Every window of the active app is snapped in one pass, so panels and
+// secondary windows are reachable without switching focus first.
+const maxWindows = 16;
+const maxQueue = 256;
+const maxItems = 64;
 
 function createAdapter(lib) {
   const bind = (prototype) => lib.func(prototype);
@@ -117,8 +126,10 @@ function createAdapter(lib) {
   let saved;
   function dispose() {
     if (!saved) return;
-    for (const { el } of saved.items) release(el);
-    release(saved.win);
+    for (const w of saved.windows) {
+      for (const { el } of w.items) release(el);
+      release(w.el);
+    }
     saved = undefined;
   }
 
@@ -126,7 +137,7 @@ function createAdapter(lib) {
     const reading = target === null;
     const fail = reading ? null : false;
     const previousSnapshot = saved;
-    const deadline = performance.now() + (reading ? 160 : 240);
+    const deadline = performance.now() + (reading ? 200 : 280);
     const owned = [],
       keys = new Map();
     function check() {
@@ -150,8 +161,9 @@ function createAdapter(lib) {
     }
     function read(el, ...names) {
       const id = names.join();
-      if (!keys.has(id))
+      if (!keys.has(id)) {
         keys.set(id, own(makeArray(null, names.map(key), names.length, null)));
+      }
       const values = copy(multiple, el, keys.get(id), 0);
       if (
         !values ||
@@ -166,26 +178,18 @@ function createAdapter(lib) {
       check();
       if (!trusted()) return fail;
       const desktop = own(system());
-      function focus() {
+      function activeApp() {
         const app = copy(attribute, desktop, key("AXFocusedApplication"));
         const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
         // process. Limit individual application/element calls instead.
         if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
           return null;
-        const [front, hidden, win] = read(
-          app,
-          "AXFrontmost",
-          "AXHidden",
-          "AXFocusedWindow",
-        );
-        if (
-          flag(front) !== true ||
-          flag(hidden) !== false ||
-          pid(win) !== owner ||
-          timeout(win, 0.04)
-        )
-          return null;
+        const [front, hidden] = read(app, "AXFrontmost", "AXHidden");
+        if (flag(front) !== true || flag(hidden) !== false) return null;
+        return { app, owner };
+      }
+      function windowRect(win) {
         const [role, minimized, pos, size] = read(
           win,
           "AXRole",
@@ -196,36 +200,71 @@ function createAdapter(lib) {
         const rect = bounds(pos, size);
         if (!rect || string(role) !== "AXWindow" || flag(minimized))
           return null;
-        return { win, owner, rect };
+        return rect;
       }
-      const active = focus();
-      if (!active) return fail;
-      const { win, owner, rect } = active;
-      const current = saved && saved.owner === owner && equal(saved.win, win);
-      function stillFocused() {
-        const latest = focus();
-        return (
-          latest?.owner === owner &&
-          equal(latest.win, win) &&
-          Object.keys(rect).every((key) => rect[key] === latest.rect[key])
-        );
+      function windowsOf({ app, owner }, focusedFirst) {
+        const list = [];
+        const array = copy(attribute, app, key("AXWindows"));
+        if (array && type(array) === arrayType) {
+          for (let i = 0; i < Math.min(maxWindows, count(array)); i++) {
+            const win = at(array, i);
+            if (pid(win) !== owner || timeout(win, 0.04)) continue;
+            const rect = windowRect(win);
+            if (rect) list.push({ el: win, rect });
+          }
+        }
+        if (!list.length) {
+          // Apps or harnesses without AXWindows still expose AXFocusedWindow.
+          const win = copy(attribute, app, key("AXFocusedWindow"));
+          if (win && pid(win) === owner && !timeout(win, 0.04)) {
+            const rect = windowRect(win);
+            if (rect) list.push({ el: win, rect });
+          }
+        }
+        if (focusedFirst && list.length > 1) {
+          const focused = copy(attribute, app, key("AXFocusedWindow"));
+          if (focused)
+            list.sort(
+              (a, b) =>
+                Number(equal(b.el, focused)) - Number(equal(a.el, focused)),
+            );
+        }
+        return list;
       }
-      function hitControl(el, x, y) {
-        // Some AX providers hit the caption/icon inside a control. Do not
-        // follow an interactive child, a different process or an overlay.
-        const top = copy(hit, desktop, x, y);
-        if (!top) return false;
-        if (equal(el, top)) return true;
-        if (pid(top) !== owner || timeout(top, 0.04)) return false;
-        const [kind, parent] = read(top, "AXRole", "AXParent");
-        return (
-          ["AXStaticText", "AXImage"].includes(string(kind)) &&
-          pid(parent) === owner &&
-          equal(el, parent)
-        );
+      // The app must stay frontmost and every snapped window must keep the
+      // same element identity, count and rectangle between check and action.
+      function unchanged(live, expected) {
+        if (!live) return false;
+        const fresh = windowsOf(live, false);
+        const [front, hidden] = read(live.app, "AXFrontmost", "AXHidden");
+        if (flag(front) !== true || flag(hidden) !== false) return false;
+        if (fresh.length !== expected.length) return false;
+        return expected.every((w) => {
+          const now = fresh.find((f) => equal(f.el, w.el));
+          return (
+            now &&
+            ["x", "y", "width", "height"].every(
+              (k) => now.rect[k] === w.rect[k],
+            )
+          );
+        });
       }
 
-      function inspect(el, enqueue) {
+      const queue = [],
+        items = [];
+      function enqueue(entry) {
+        const room = maxQueue - queue.length;
+        if (!room) return;
+        const list =
+          copy(children, entry.el, key("AXVisibleChildren"), 0, room) ||
+          copy(children, entry.el, key("AXChildren"), 0, room);
+        if (!list || type(list) !== arrayType) return;
+        for (let i = 0; i < Math.min(room, count(list)); i++)
+          queue.push({ ...entry, el: at(list, i) });
+      }
+
+      function inspect(entry, owner) {
+        const { el, rect, winEl } = entry;
         if (pid(el) !== owner || timeout(el, 0.04)) return null;
         const [kind, sub, hidden, enabled] = read(
           el,
@@ -243,7 +282,7 @@ function createAdapter(lib) {
         )
           return null;
         if (containers.has(role)) {
-          enqueue?.(el);
+          enqueue(entry);
           return null;
         }
         if (!roles.has(role) || flag(enabled) !== true) return null;
@@ -256,7 +295,7 @@ function createAdapter(lib) {
           "AXTitle",
           "AXDescription",
         );
-        if (pid(parent) !== owner || !equal(win, parent)) return null;
+        if (pid(parent) !== owner || !equal(winEl, parent)) return null;
         const box = bounds(pos, size);
         if (!box) return null;
         if (
@@ -268,9 +307,25 @@ function createAdapter(lib) {
           return null;
         const name = cleanName(string(title) || string(description));
         if (!name) return null;
-        // System-wide AX hit testing respects z order, including other apps.
-        if (!hitControl(el, box.x + box.width / 2, box.y + box.height / 2))
-          return null;
+        // System-wide AX hit testing respects z order, including other apps
+        // and the desktop. A control covered by another window is omitted.
+        const top = copy(
+          hit,
+          desktop,
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        );
+        if (!top) return null;
+        let onTop = equal(el, top);
+        if (!onTop) {
+          if (pid(top) !== owner || timeout(top, 0.04)) return null;
+          const [topKind, topParent] = read(top, "AXRole", "AXParent");
+          onTop =
+            ["AXStaticText", "AXImage"].includes(string(topKind)) &&
+            pid(topParent) === owner &&
+            equal(el, topParent);
+        }
+        if (!onTop) return null;
         const canonical =
           subrole === "AXSwitch"
             ? "switch"
@@ -281,8 +336,12 @@ function createAdapter(lib) {
       }
 
       if (!reading) {
-        if (!current || saved.used || target?.window !== saved.id) return false;
-        const item = saved.items.find(({ control }) =>
+        const live = activeApp();
+        if (!live || !saved || saved.used || live.owner !== saved.owner)
+          return false;
+        const entry = saved.windows.find((w) => w.id === target?.window);
+        if (!entry) return false;
+        const item = entry.items.find(({ control }) =>
           same(control, target.control),
         );
         if (!item || (press && item.control.role !== "button")) return false;
@@ -297,11 +356,14 @@ function createAdapter(lib) {
             if (equal(at(list, i), action)) supported = true;
           if (!supported) return false;
         }
-        const live = inspect(el);
+        const liveControl = inspect(
+          { el, rect: entry.rect, winEl: entry.el },
+          live.owner,
+        );
         if (
-          !live ||
-          !same({ id: control.id, ...live }, control) ||
-          !stillFocused()
+          !liveControl ||
+          !same({ id: control.id, ...liveControl }, control) ||
+          !unchanged(live, saved.windows)
         )
           return false;
         // Preserve identity across a fresh snapshot, but never replay an
@@ -311,40 +373,60 @@ function createAdapter(lib) {
         return !press || perform(el, action) === 0;
       }
 
-      const queue = [],
-        items = [];
-      function enqueue(el) {
-        const room = 256 - queue.length;
-        if (!room) return;
-        const list =
-          copy(children, el, key("AXVisibleChildren"), 0, room) ||
-          copy(children, el, key("AXChildren"), 0, room);
-        if (!list || type(list) !== arrayType) return;
-        for (let i = 0; i < Math.min(room, count(list)); i++)
-          queue.push(at(list, i));
+      const active = activeApp();
+      if (!active) return fail;
+      const { owner } = active;
+      const windows = windowsOf(active, true);
+      if (!windows.length) return fail;
+      for (const w of windows) {
+        const prior = saved?.windows.find((p) => equal(p.el, w.el));
+        w.id = prior?.id ?? randomUUID();
+        w.items = [];
+        w.entry = { winEl: w.el, rect: w.rect, bucket: w };
+        enqueue({ ...w.entry, el: w.el });
       }
-      enqueue(win);
-      for (const el of queue) {
-        if (items.length >= 64 || performance.now() > deadline - 30) break;
-        const data = inspect(el, enqueue);
-        if (!data || items.some((item) => equal(item.el, el))) continue;
-        const previous =
-          current && saved.items.find((item) => equal(item.el, el));
-        items.push({
-          el,
-          control: { id: previous?.control.id ?? randomUUID(), ...data },
-        });
+      for (const entry of queue) {
+        if (items.length >= maxItems || performance.now() > deadline - 30)
+          break;
+        const data = inspect(entry, owner);
+        if (!data) continue;
+        if (items.some((item) => equal(item.el, entry.el))) continue;
+        const prior = saved?.windows
+          .flatMap((w) => w.items)
+          .find((item) => equal(item.el, entry.el));
+        const item = {
+          el: entry.el,
+          control: { id: prior?.control.id ?? randomUUID(), ...data },
+        };
+        entry.bucket.items.push(item);
+        items.push(item);
       }
-      if (!stillFocused()) return null;
+      if (!unchanged(active, windows)) return null;
       check();
-      const id = current ? saved.id : randomUUID();
+      const focused = copy(attribute, active.app, key("AXFocusedWindow"));
+      const focusedId =
+        (focused && windows.find((w) => equal(w.el, focused))?.id) ??
+        windows[0].id;
       dispose();
-      saved = { owner, id, win: retain(win), items };
-      for (const item of items) retain(item.el);
-      return {
-        window: id,
-        controls: items.map(({ control }) => ({ ...control })),
+      saved = {
+        owner,
+        used: false,
+        windows: windows.map((w) => ({
+          el: retain(w.el),
+          id: w.id,
+          rect: w.rect,
+          items: w.items.map((item) => ({
+            el: retain(item.el),
+            control: item.control,
+          })),
+        })),
       };
+      const groups = windows.map((w) => ({
+        id: w.id,
+        controls: w.items.map(({ control }) => ({ ...control })),
+      }));
+      const flat = groups.flatMap((g) => g.controls);
+      return { window: focusedId, controls: flat, windows: groups };
     } catch {
       return fail;
     } finally {

@@ -17,7 +17,15 @@ function fixture(t) {
   };
   const app = { pid, AXFrontmost: true, AXHidden: false, AXFocusedWindow: win };
   const desktop = { AXFocusedApplication: app };
-  const state = { trusted: true, app, win, performed: [], reads: [], hits: [] };
+  const state = {
+    trusted: true,
+    app,
+    win,
+    extraWindows: [],
+    performed: [],
+    reads: [],
+    hits: [],
+  };
   function add(overrides = {}) {
     const el = {
       pid,
@@ -98,11 +106,13 @@ function fixture(t) {
       return put(
         out,
         state.overlay ||
-          win.AXChildren.find((el) => {
-            const [left, top] = el.AXPosition.pair,
-              [width, height] = el.AXSize.pair;
-            return left + width / 2 === x && top + height / 2 === y;
-          }),
+          [win, ...state.extraWindows]
+            .flatMap((w) => w.AXChildren)
+            .find((el) => {
+              const [left, top] = el.AXPosition.pair,
+                [width, height] = el.AXSize.pair;
+              return left + width / 2 === x && top + height / 2 === y;
+            }),
       );
     },
     AXUIElementCopyActionNames: (el, out) => put(out, el.actions),
@@ -270,4 +280,59 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
   assert.equal(ax.matches(request), true);
   assert.equal(ax.press(request), false);
   assert.deepEqual(ax.performed, []);
+});
+
+test("macOS snaps every visible window and labels extra control roles", (t) => {
+  const ax = fixture(t);
+  const second = {
+    pid: ax.app.pid,
+    AXRole: "AXWindow",
+    AXTitle: "second window",
+    AXPosition: { kind: 1, pair: [-800, 700] },
+    AXSize: { kind: 2, pair: [800, 600] },
+    AXChildren: [],
+  };
+  ax.extraWindows.push(second);
+  ax.app.AXWindows = [second, ax.win];
+  const popup = {
+    pid: ax.app.pid,
+    AXRole: "AXPopUpButton",
+    AXTitle: "Theme",
+    AXWindow: ax.win,
+    AXEnabled: true,
+    AXPosition: { kind: 1, pair: [-650, 150] },
+    AXSize: { kind: 2, pair: [90, 28] },
+    actions: [],
+  };
+  ax.win.AXChildren.push(popup);
+  const play = {
+    pid: ax.app.pid,
+    AXRole: "AXButton",
+    AXTitle: "Play",
+    AXWindow: second,
+    AXEnabled: true,
+    AXPosition: { kind: 1, pair: [-700, 800] },
+    AXSize: { kind: 2, pair: [80, 30] },
+    actions: ["AXPress"],
+  };
+  second.AXChildren.push(play);
+  const snap = ax.snapshot();
+  // The focused window is listed first, secondary windows follow.
+  assert.deepEqual(
+    snap.windows.map((g) => g.controls.map((c) => c.name)),
+    [["Save", "Theme"], ["Play"]],
+  );
+  assert.deepEqual(
+    snap.windows[0].controls.map((c) => c.role),
+    ["button", "popupbutton"],
+  );
+  const request = {
+    window: snap.windows[1].id,
+    control: snap.windows[1].controls[0],
+  };
+  assert.equal(ax.matches(request), true);
+  assert.equal(ax.press(request), true);
+  assert.deepEqual(ax.performed, [[play, "AXPress"]]);
+  second.AXMinimized = true;
+  assert.equal(ax.matches(request), false);
 });

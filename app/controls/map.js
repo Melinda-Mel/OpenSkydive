@@ -8,6 +8,10 @@ const roles = new Set([
   "checkbox",
   "menuitem",
   "switch",
+  "popupbutton",
+  "menubutton",
+  "slider",
+  "disclosure",
 ]);
 const cleanName = (name) =>
   typeof name === "string" &&
@@ -22,47 +26,57 @@ const cleanName = (name) =>
 
 function controlMap(snapshot, bounds) {
   const items = [];
-  if (
-    typeof snapshot?.window !== "string" ||
-    !snapshot.window ||
-    !Array.isArray(snapshot.controls)
-  )
-    return items;
-  for (const control of snapshot.controls.slice(0, 128)) {
+  // Prefer the per-window groups so controls from every visible window keep
+  // their own window identity; fall back to the single-window legacy shape.
+  const groups =
+    Array.isArray(snapshot?.windows) && snapshot.windows.length
+      ? snapshot.windows
+      : snapshot?.controls
+        ? [{ id: snapshot.window, controls: snapshot.controls }]
+        : [];
+  for (const group of groups) {
     if (
-      !roles.has(control?.role) ||
-      typeof control.id !== "string" ||
-      !control.id
+      typeof group?.id !== "string" ||
+      !group.id ||
+      !Array.isArray(group.controls)
     )
       continue;
-    const name = cleanName(control.name);
-    const { x, y, width, height } = control;
-    if (
-      !name ||
-      ![x, y, width, height].every(Number.isFinite) ||
-      width < 3 ||
-      height < 3 ||
-      x < bounds.x ||
-      y < bounds.y ||
-      x + width > bounds.x + bounds.width ||
-      y + height > bounds.y + bounds.height
-    )
-      continue;
-    const left = ((x - bounds.x) * 1000) / bounds.width,
-      top = ((y - bounds.y) * 1000) / bounds.height;
-    const w = (width * 1000) / bounds.width,
-      h = (height * 1000) / bounds.height;
-    items.push({
-      name,
-      role: control.role,
-      left,
-      top,
-      w,
-      h,
-      x: Math.round(left + w / 2),
-      y: Math.round(top + h / 2),
-      target: { window: snapshot.window, control },
-    });
+    for (const control of group.controls.slice(0, 128)) {
+      if (
+        !roles.has(control?.role) ||
+        typeof control.id !== "string" ||
+        !control.id
+      )
+        continue;
+      const name = cleanName(control.name);
+      const { x, y, width, height } = control;
+      if (
+        !name ||
+        ![x, y, width, height].every(Number.isFinite) ||
+        width < 3 ||
+        height < 3 ||
+        x < bounds.x ||
+        y < bounds.y ||
+        x + width > bounds.x + bounds.width ||
+        y + height > bounds.y + bounds.height
+      )
+        continue;
+      const left = ((x - bounds.x) * 1000) / bounds.width,
+        top = ((y - bounds.y) * 1000) / bounds.height;
+      const w = (width * 1000) / bounds.width,
+        h = (height * 1000) / bounds.height;
+      items.push({
+        name,
+        role: control.role,
+        left,
+        top,
+        w,
+        h,
+        x: Math.round(left + w / 2),
+        y: Math.round(top + h / 2),
+        target: { window: group.id, control },
+      });
+    }
   }
   return items;
 }

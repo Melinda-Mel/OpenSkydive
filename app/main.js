@@ -28,7 +28,13 @@ const {
   languageInstructions,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
+const {
+  LocalCommands,
+  folders,
+  programs,
+  registerPrograms,
+  validate,
+} = require("./commands");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -457,13 +463,17 @@ function mark(s) {
   }, 7000);
 }
 async function openProgram(name) {
-  if (folders.includes(name)) {
-    const error = await shell.openPath(app.getPath(name));
-    if (error) throw Error("Could not open the " + name + " folder.");
+  const key = String(name ?? "")
+    .trim()
+    .toLowerCase();
+  if (folders.includes(key)) {
+    const error = await shell.openPath(app.getPath(key));
+    if (error) throw Error("Could not open the " + key + " folder.");
     return;
   }
-  if (linux) return driver.launch(name);
-  const target = programs[name][mac ? 0 : 1];
+  if (linux) return driver.launch(key);
+  if (!Object.hasOwn(programs, key)) throw Error("Unsupported app");
+  const target = programs[key][mac ? 0 : 1];
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
   else if (target.endsWith(".exe"))
     await new Promise((resolve, reject) => {
@@ -984,10 +994,45 @@ function cleanup() {
   auth?.close();
   auth = null;
 }
+// Add every installed macOS app to the "open" command at launch. Only the
+// directory listing is read; nothing is launched until the user asks.
+function discoverMacPrograms() {
+  const found = {};
+  const roots = [
+    "/Applications",
+    "/System/Applications",
+    "/System/Applications/Utilities",
+    path.join(app.getPath("home"), "Applications"),
+  ];
+  const scan = (dir, depth) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name.startsWith(".")) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.name.endsWith(".app") && entry.isDirectory()) {
+        const key = entry.name.slice(0, -4).trim().toLowerCase();
+        if (key && !Object.hasOwn(found, key)) found[key] = [full, full];
+      } else if (
+        depth > 0 &&
+        entry.isDirectory() &&
+        !entry.name.endsWith(".app")
+      )
+        scan(full, depth - 1);
+    }
+  };
+  for (const root of roots) scan(root, 1);
+  registerPrograms(found);
+}
 if (!app.requestSingleInstanceLock() || process.argv.includes("--stop"))
   app.quit();
 else
   app.whenReady().then(() => {
+    if (mac) discoverMacPrograms();
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (fs.existsSync(configPath)) {

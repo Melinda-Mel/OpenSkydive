@@ -17,6 +17,20 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
+// Installed apps found at launch become first-class "open" targets, so the
+// model never has to aim at a desktop or Dock icon to start an app.
+function registerPrograms(extra) {
+  if (!extra || typeof extra !== "object") return;
+  for (const [raw, target] of Object.entries(extra)) {
+    const key = String(raw).trim().toLowerCase();
+    if (!key || appNames.includes(key) || Object.hasOwn(programs, key))
+      continue;
+    const pair = Array.isArray(target) ? target : [target, target];
+    if (!pair.every((s) => typeof s === "string" && s)) continue;
+    programs[key] = pair;
+    appNames.push(key);
+  }
+}
 const appNames = [...Object.keys(programs), ...folders];
 // Every desktop driver accepts these chords.
 const chordPattern =
@@ -131,7 +145,8 @@ const tool = {
               type: "string",
               description:
                 "Literal typing, label, shortcut or app name: " +
-                appNames.join(", "),
+                appNames.join(", ") +
+                ", or any other installed app name",
             },
             dy: {
               type: "integer",
@@ -158,7 +173,7 @@ function validate(steps) {
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
-    if (a === "open" && !appNames.includes(s.text))
+    if (a === "open" && !appNames.includes(s.text.trim().toLowerCase()))
       throw Error("Unsupported app");
     if (a === "press" && !chordOnly.test(s.text.trim()))
       throw Error("Unsupported shortcut");
@@ -191,6 +206,7 @@ module.exports = {
   local,
   LocalCommands,
   programs,
+  registerPrograms,
   folders,
   validate,
   tool,
