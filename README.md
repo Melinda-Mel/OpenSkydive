@@ -4,6 +4,10 @@
 
 开源 macOS 语音桌面助手：豆包听懂中文，DeepSeek 看懂屏幕，替你开应用、点按钮、填内容，还能记住你的习惯。
 
+<p align="center">
+  <img src="docs/opensdive/hero.png" alt="OpenSkydive：悬浮对话条、豆包语音、DeepSeek 看屏" width="100%">
+</p>
+
 [简体中文](#中文) · [English](#english)
 
 ---
@@ -26,6 +30,32 @@ OpenAI 的 **ChatGPT Skydive** 演示非常惊艳，但首发开放范围有限�
 
 ### 功能亮点
 
+<p align="center">
+  <img src="docs/opensdive/chat.png" width="430" alt="OpenSkydive 悬浮对话条实际界面：绿色用户气泡、白色 OSD 回复与动作步骤">
+</p>
+<p align="center"><sub>悬浮对话条实际界面：绿色气泡是你说的，白色是 OSD 回复，动作步骤居中显示，只保留最新 4 条</sub></p>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+  <img src="docs/opensdive/feedback.png" alt="点击没生效时的提示条，带重试一次和手动接管按钮">
+  <br><b>没生效，不再静默</b><br>
+  明确提示「没生效 / 没找到 / 被打断」，并直接给出「重试一次」和「手动接管」。
+</td>
+<td width="50%" valign="top">
+  <img src="docs/opensdive/memory.png" alt="个人记忆对话界面，记住偏好后开启新对话仍保留">
+  <br><b>个人记忆，跨新对话保留</b><br>
+  说「记住……」立即写入；点 × 开新对话后，依然记得你的偏好和习惯。
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+  <img src="docs/opensdive/collapsed.png" width="300" alt="悬浮条贴边收起后的迷你胶囊">
+  <br><b>贴边收起</b>：收成迷你胶囊，只留图标、展开箭头和麦克风，不挡屏幕；随时点开继续。
+</td>
+</tr>
+</table>
+
 - **悬浮对话条**：微信式双向气泡，用户消息在右、OSD 回复在左，只显示最新 4 条；支持拖动、透明度循环（100% / 86% / 72%）和贴边收起为迷你胶囊。
 - **语音识别**：接入豆包流式 ASR（火山引擎），自带本机所有应用名称的专有名词目录与约 100 token 热词，支持常见误听纠正（如音乐类应用、引导弹窗）。
 - **看屏执行**：默认使用 DeepSeek 视觉模型（`deepseek-flash`），截图 + 控件树联合定位；每轮只保留最新截图、只回传最近 2 轮历史，控制 token 消耗。
@@ -34,9 +64,13 @@ OpenAI 的 **ChatGPT Skydive** 演示非常惊艳，但首发开放范围有限�
 - **个人记忆**：`memory.json` 保存最多 10 条简短偏好，每轮自动从对话提取，也可说“记住……”直接写入；点 × 开新对话后仍保留。
 - **流式反馈**：实时展示听到的话、执行步骤、回复内容和失败原因，不把模型思考过程写进气泡。
 
+### 下载安装
+
+到 [GitHub Releases](https://github.com/Melinda-Mel/OpenSkydive/releases/latest) 下载 macOS 安装包（Apple Silicon 的 `.dmg` 或 `.zip`）。安装包**不内置任何 API Key**，首次打开后在设置里填自己的 Key 即可；没有做 Apple 公证，若 macOS 提示无法验证开发者，请右键点击 OpenSkydive → **打开**（或到「系统设置 → 隐私与安全性」点「仍要打开」）。
+
 ### 快速开始（macOS）
 
-需要 Node.js 24 和 macOS（Apple Silicon 构建最完整）。
+需要 Node.js 24 和 macOS（Apple Silicon 构建最完整）。源码运行：
 
 ```bash
 npm ci
@@ -50,44 +84,44 @@ npm run dist    # 生成 dmg / zip 安装包
 
 #### 用自己的 API Key（新手指引）
 
-OpenSkydive 不内置任何密钥，也不需要注册本项目的账号：请求直接发往你自己申请的服务商。推荐组合是 **豆包流式语音识别 + DeepSeek 视觉模型**，中文识别更准、看屏执行成本也低。
+OpenSkydive 不内置任何密钥，也不需要注册本项目的账号：请求直接发往你自己申请的服务商。有两套现成组合：
 
-**第一步：语音识别，推荐豆包**
+- **中文用户推荐**：豆包流式语音识别 + DeepSeek 看屏 —— 中文 App 名识别更准，看屏成本低。
+- **海外用户最省事**：只用 **Gemini Live** 一个 Google Key，语音和看屏都走 Gemini，不用注册火山引擎或豆包。
 
-在火山引擎 / 豆包语音控制台开通「流式语音识别（大模型）」，创建 API Key，然后：
+**第一步：语音识别**
 
-```bash
-cp app/local-keys.example.js app/local-keys.js
-```
+**方案 A · 豆包流式语音识别（中文更准，DeepSeek 模式必配）**
 
-打开 `app/local-keys.js`，填入 `doubaoAsr`：
+1. 打开 [火山引擎豆包语音控制台](https://console.volcengine.com/speech/new/overview)，登录并完成实名认证；在「开通管理」中开通「流式语音识别 2.0（小时版）」（应用已内置资源 ID `volc.seedasr.sauc.duration`，无需填写）。
+2. 打开控制台的 [API Key 页面](https://console.volcengine.com/speech/new/setting/apikeys)，创建并复制 API Key。
+3. 回到 OpenSkydive「设置 → Connection（连接）」：选中 DeepSeek 或 Gemini Live 后，下方会出现「豆包语音识别密钥」，粘贴并点 **Save**（加密保存在本机钥匙串）。也可以用环境变量 `DOUBAO_ASR_API_KEY`，或复制 `app/local-keys.example.js` 为 `app/local-keys.js` 后填 `doubaoAsr`。
 
-```js
-module.exports = {
-  doubaoAsr: "你的豆包流式语音识别 API Key",
-  // 其余留空即可，模型 Key 推荐在应用「设置」里填写
-};
-```
+> 豆包对中文口语和本机应用名（如 Muse、飞书、豆包）识别明显更稳；OpenSkydive 启动时会扫描本机应用，生成专有名词热词并做误听纠错。DeepSeek 模式必须配置豆包语音 Key 才能用语音（只打字不需要）。
 
-- 豆包对中文口语和本机应用名（如 Muse、飞书、豆包）识别明显更稳；OpenSkydive 启动时会自动扫描本机应用，生成专有名词热词并做误听纠错。
-- 语音 Key 目前只从 `app/local-keys.js` 读取，填完重启应用生效。不想用豆包的话，也可以在设置里选 Gemini Live 或 OpenAI Realtime 这类自带语音的模型，但中文短指令识别通常不如豆包。
-- `app/local-keys.js` 已在 `.gitignore` 中，**不要提交、不要发给别人**。
+**方案 B · Gemini Live 自带语音（海外用户推荐，一个 Key 搞定）**
 
-**第二步：看屏幕的模型，挑便宜的就行**
+1. 打开 [Google AI Studio API Keys](https://aistudio.google.com/app/apikey)，登录 Google 账号，点 **Create API key** 并复制。
+2. 在 OpenSkydive「设置 → Connection」选择「Gemini Live · Google AI Studio」，粘贴 Key 并保存。
+3. 不填豆包密钥即可：语音识别和看屏都由 Gemini 处理。中文应用名识别通常不如豆包组合，但开通步骤最少。
 
-打开应用「设置 → Connection（连接）」，按预算选择。模型需要支持图片输入和工具/函数调用，下面的组合都可以直接试：
+**第二步：看屏幕的模型，按需挑便宜的**
 
-| 类型 | 推荐选择 | 怎么填 Key |
-| --- | --- | --- |
-| 国产 · 便宜首选 | **DeepSeek · V4.1 Flash**（`deepseek-flash`） | 到 DeepSeek 开放平台申请 Key，在设置里粘进 DeepSeek 的 Key 输入框；也可写进 `app/local-keys.js` 的 `deepseek`，或使用环境变量 `DEEPSEEK_API_KEY` |
-| 海外 · 语音+看屏一体 | Gemini Live（Google AI Studio） | 申请 Gemini Key，在设置里粘贴，或使用环境变量 `GEMINI_API_KEY` |
-| 海外 · 按量计费 | OpenRouter / OpenAI API / Vercel AI Gateway | 在设置里选择对应连接并粘贴自己的 Key |
-| 其他国产模型 | OpenAI-compatible API | 在设置选「OpenAI-compatible API」，填服务商的 Base URL、模型 ID 和 Key（支持兼容 Chat Completions 的模型即可） |
-| 免费本地 | Ollama / MonstarX Studio | 不需要 Key，本机安装模型后在设置里选择（详见上游 `docs/local.md`） |
+打开应用「设置 → Connection（连接）」，模型需要支持图片输入和工具/函数调用。各家的 Key 去哪里拿、怎么开通：
 
-费用提示：语音识别和模型通常分开计费，价格以各家官网为准；截图是模型的主要开销，OpenSkydive 每轮只保留最新截图、只回传最近 2 轮对话来压成本。日常体验建议先用 DeepSeek 这类便宜的国产模型，需要实时连续语音时再考虑 Gemini Live。
+| 类型                 | 推荐选择                                      | 去哪里拿 Key / 开通步骤                                                                                                                                                                                                                 |
+| -------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 国产 · 便宜首选      | **DeepSeek · V4.1 Flash**（`deepseek-flash`） | [DeepSeek 开放平台 → API keys](https://platform.deepseek.com/api_keys)：注册登录 → 创建 API Key 并复制 → 设置选「DeepSeek · V4.1 Flash」粘贴保存（或环境变量 `DEEPSEEK_API_KEY`）。语音需配上方豆包 Key。                               |
+| 海外 · 语音+看屏一体 | **Gemini Live**（Google AI Studio）           | [Google AI Studio → API Keys](https://aistudio.google.com/app/apikey)：登录 → Create API key → 设置选「Gemini Live · Google AI Studio」粘贴保存（或 `GEMINI_API_KEY`）。无需豆包 Key。                                                  |
+| 海外 · 按量计费      | OpenRouter                                    | [OpenRouter → Settings → Keys](https://openrouter.ai/settings/keys)：Create Key（`sk-or-…`）→ 设置选「OpenRouter API」或「Gemini Live · OpenRouter」→ 粘贴保存（或 `OPENROUTER_API_KEY`）；账户需有余额，所选模型要支持图片和工具调用。 |
+| 海外 · OpenAI        | OpenAI API · Realtime                         | [OpenAI → API keys](https://platform.openai.com/api-keys)：Create new secret key → 设置选「OpenAI API · Realtime」粘贴保存（或 `OPENAI_API_KEY`）。与 ChatGPT 订阅分开计费，语音无需豆包 Key。                                          |
+| 海外 · 聚合网关      | Vercel AI Gateway                             | [Vercel Dashboard → AI Gateway](https://vercel.com/dashboard/ai-gateway)：进入 AI Gateway → API keys → Create Key → 设置选「Vercel AI Gateway」粘贴保存（或 `AI_GATEWAY_API_KEY`）。                                                    |
+| 其他国产模型         | OpenAI-compatible API                         | 在模型服务商控制台创建 Key，准备 **Base URL** 和**模型 ID**（需支持图片输入 + 工具调用）；设置里选「OpenAI-compatible API」填入。                                                                                                       |
+| 免费本地             | Ollama / MonstarX Studio                      | [下载 Ollama](https://ollama.com/download) → 终端执行 `ollama pull qwen3-vl:2b-instruct` → 设置选 Ollama，无需 Key（也可用 MonstarX Studio，详见上游 `docs/local.md`）。                                                                |
 
-`app/local-keys.js` 与本地生成的 `app/app-directory.json` 已在 `.gitignore` 中忽略，提交前请确认 `git status` 不含它们。
+费用提示：语音识别和模型通常分开计费，价格以各家官网为准；截图是模型的主要开销，OpenSkydive 每轮只保留最新截图、只回传最近 2 轮对话来压成本。日常体验建议先用 DeepSeek 这类便宜的国产模型；海外用户想一个 Key 跑通、或者需要实时连续语音，优先选 Gemini Live。
+
+`app/local-keys.js` 与本地生成的 `app/app-directory.json` 已在 `.gitignore` 中忽略，提交前请确认 `git status` 不含它们；在设置里保存的密钥会加密写进本机的 `preferences.json`，不会进入仓库。
 
 ### 数据位置
 
@@ -108,7 +142,7 @@ app/                   Electron 主进程与渲染进程
   proper-nouns.js      专有名词目录、热词与纠错
   memory.js            个人记忆存储与抽取
   controls/            控件树、点击守卫与动作验证
-test/                  Node 测试（230 项）
+test/                  Node 测试（231 项）
 scripts/               启动、打包校验、截图等开发脚本
 assets/                应用图标与托盘图标
 docs/                  上游文档、多语言说明与演示素材
@@ -126,10 +160,10 @@ npm run smoke   # Electron 冒烟测试
 
 OpenSkydive 是一个个人二次开发项目，借鉴了两个先行者，并在它们的基础上做了融合与工程优化：
 
-| 借鉴对象 | 借鉴了什么 | 关系说明 |
-| --- | --- | --- |
-| [OpenAI Skydive](https://openai.com/index/meet-skydive/) | 「语音 + 理解当前屏幕 + 直接操作桌面」的产品思路与交互范式 | 仅借鉴产品理念，**没有使用其代码、模型或素材**，也不代表与 OpenAI 有任何关联 |
-| [saadkamal/opensky](https://github.com/saadkamal/opensky) | 开源桌面控制底座：Electron 悬浮条、辅助功能权限、控件映射、本地快捷指令、多模型接入与打包体系 | 本项目基于其代码修改，遵循 MIT License，原版权声明保留在 `LICENSE` 中 |
+| 借鉴对象                                                  | 借鉴了什么                                                                                    | 关系说明                                                                     |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [OpenAI Skydive](https://openai.com/index/meet-skydive/)  | 「语音 + 理解当前屏幕 + 直接操作桌面」的产品思路与交互范式                                    | 仅借鉴产品理念，**没有使用其代码、模型或素材**，也不代表与 OpenAI 有任何关联 |
+| [saadkamal/opensky](https://github.com/saadkamal/opensky) | 开源桌面控制底座：Electron 悬浮条、辅助功能权限、控件映射、本地快捷指令、多模型接入与打包体系 | 本项目基于其代码修改，遵循 MIT License，原版权声明保留在 `LICENSE` 中        |
 
 **相对上游，我具体优化了什么**
 
@@ -152,6 +186,10 @@ OpenSkydive 遵循原项目 Opensky 的 MIT License；原版权声明保留在 `
 
 ## English
 
+<p align="center">
+  <img src="docs/opensdive/hero-en.png" alt="OpenSkydive: floating chat bar, Doubao speech, DeepSeek vision" width="100%">
+</p>
+
 OpenSkydive is a macOS desktop voice assistant built on top of [Opensky](https://github.com/saadkamal/opensky). A compact bar stays at the top of your screen: speak a sentence (or type it) and it reads the current screen, opens or quits apps, clicks controls, types text, and completes multi-step workflows across applications.
 
 ### Why OpenSkydive: an open-source option for everyone left out of ChatGPT Skydive
@@ -168,6 +206,32 @@ OpenAI's **ChatGPT Skydive** is impressive, but its initial rollout is limited: 
 
 ### Highlights
 
+<p align="center">
+  <img src="docs/opensdive/chat-en.png" width="430" alt="Actual OpenSkydive floating chat UI: green user bubble, white OSD reply, and action chips">
+</p>
+<p align="center"><sub>Real floating-bar UI: your messages in green, OSD replies in white, action steps as centered chips, only the latest 4 items kept</sub></p>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+  <img src="docs/opensdive/feedback-en.png" alt="Failure notice with Retry once and Take over buttons">
+  <br><b>Failure feedback, never silent</b><br>
+  Says whether the action had no effect, missed the target, or was interrupted — and offers <b>Retry once</b> or <b>Take over</b>.
+</td>
+<td width="50%" valign="top">
+  <img src="docs/opensdive/memory-en.png" alt="Personal memory exchange that survives a new conversation">
+  <br><b>Personal memory that survives ×</b><br>
+  Say "remember…" to save a preference; starting a new conversation keeps it.
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+  <img src="docs/opensdive/collapsed-en.png" width="300" alt="Collapsed mini capsule floating bar">
+  <br><b>Edge collapse</b>: tucks into a mini capsule with just the icon, expand arrow, and mic so it stays out of the way.
+</td>
+</tr>
+</table>
+
 - **Floating chat bar**: WeChat-style two-way bubbles with your messages on the right and OSD replies on the left, keeping only the latest 4 items. It supports dragging, cycling opacity (100% / 86% / 72%), and collapsing into a mini capsule at the screen edge.
 - **Speech recognition**: Doubao streaming ASR (Volcengine) with a proper-noun catalog scanned from locally installed apps and a ~100-token hotword list, plus fixes for common mishearings such as music-app names and the onboarding dialog.
 - **Screen reading & execution**: Uses a DeepSeek vision model by default (`deepseek-flash`) with screenshots and the accessibility control tree. Each turn keeps only the latest screenshot and the last 2 turns of history to keep token usage low.
@@ -176,9 +240,13 @@ OpenAI's **ChatGPT Skydive** is impressive, but its initial rollout is limited: 
 - **Personal memory**: `memory.json` stores up to 10 short preferences. They are extracted from conversations after each turn, or saved immediately when you say "remember…". Memory survives starting a new conversation with ×.
 - **Streaming feedback**: Shows what was heard, each action step, the reply, and failure reasons in real time without showing the model's internal reasoning in bubbles.
 
+### Download
+
+Get the macOS installer (Apple Silicon `.dmg` or `.zip`) from [GitHub Releases](https://github.com/Melinda-Mel/OpenSkydive/releases/latest). The installer **contains no API keys** — add your own in Settings after first launch. It is not Apple-notarized, so if macOS says it can't verify the developer, right-click OpenSkydive → **Open** (or allow it under System Settings → Privacy & Security → Open Anyway).
+
 ### Quick start (macOS)
 
-Requires Node.js 24 and macOS (Apple Silicon is the best-supported build).
+Requires Node.js 24 and macOS (Apple Silicon is the best-supported build). Run from source:
 
 ```bash
 npm ci
@@ -192,44 +260,44 @@ On first launch, grant Accessibility, Screen Recording, and Microphone access in
 
 #### Use your own API keys (getting started)
 
-OpenSkydive bundles no API keys and has no project account: requests go directly to providers you choose. The recommended combination is **Doubao streaming speech recognition + a DeepSeek vision model** — accurate Chinese recognition at a low screen-reading cost.
+OpenSkydive bundles no API keys and has no project account: requests go directly to providers you choose. There are two ready-made setups:
 
-**Step 1: Speech recognition — Doubao recommended**
+- **Best for Chinese apps**: Doubao streaming speech recognition + DeepSeek vision — more accurate on Chinese app names at a low screen-reading cost.
+- **Easiest outside China**: **Gemini Live** with a single Google AI Studio key handles both voice and screen reading — no Volcengine/Doubao account needed.
 
-Enable **Streaming Speech Recognition (Large Model)** in the Volcengine / Doubao speech console, create an API key, then:
+**Step 1: Speech recognition**
 
-```bash
-cp app/local-keys.example.js app/local-keys.js
-```
+**Option A · Doubao streaming ASR (best for Chinese; required for voice in DeepSeek mode)**
 
-Open `app/local-keys.js` and fill in `doubaoAsr`:
+1. Open the [Volcengine Doubao speech console](https://console.volcengine.com/speech/new/overview), sign in and verify your identity; enable **Streaming Speech Recognition 2.0 (hourly)** under Activation Management (the app already uses resource ID `volc.seedasr.sauc.duration`).
+2. Open the console's [API Key page](https://console.volcengine.com/speech/new/setting/apikeys), create a key and copy it.
+3. In OpenSkydive **Settings → Connection**, select DeepSeek or Gemini Live and paste it into **Doubao speech recognition key**, then press **Save** (stored encrypted in your local keychain). You can also set `DOUBAO_ASR_API_KEY`, or copy `app/local-keys.example.js` to `app/local-keys.js` and fill in `doubaoAsr`.
 
-```js
-module.exports = {
-  doubaoAsr: "YOUR_DOUBAO_STREAMING_ASR_API_KEY",
-  // Leave the rest empty; set your model key in the app Settings.
-};
-```
+> Doubao is noticeably better with spoken Chinese and local app names (Muse, Feishu, Doubao). On launch, OpenSkydive scans installed apps to build proper-noun hotwords and fix mishearings. DeepSeek voice input requires this key; typing still works without it.
 
-- Doubao handles spoken Chinese and local app names (such as Muse, Feishu, and Doubao) noticeably better. On launch, OpenSkydive scans installed apps to build hotwords and fix mishearings.
-- The speech key is currently read only from `app/local-keys.js` — restart the app after editing. If you don't want to use Doubao, you can choose a model with built-in audio such as Gemini Live or OpenAI Realtime in Settings, though Chinese short commands are usually less accurate.
-- `app/local-keys.js` is listed in `.gitignore`. **Never commit it or share it.**
+**Option B · Gemini Live built-in audio (easiest for international users — one key)**
+
+1. Open [Google AI Studio API Keys](https://aistudio.google.com/app/apikey), sign in with Google, click **Create API key** and copy it.
+2. In **Settings → Connection**, choose **Gemini Live · Google AI Studio**, paste the key and save.
+3. Leave the Doubao key empty: Gemini handles both speech recognition and screen reading. Chinese app-name accuracy is usually lower than the Doubao combo, but setup takes one key and one minute.
 
 **Step 2: Pick an affordable screen-reading model**
 
-Open **Settings → Connection** and choose according to your budget. The model must support image input and tool/function calling; all combinations below work:
+Open **Settings → Connection**; models need image input and tool/function calling. Where to get keys and how to enable each one:
 
-| Type | Recommended | How to enter the key |
-| --- | --- | --- |
-| Chinese, budget pick | **DeepSeek · V4.1 Flash** (`deepseek-flash`) | Create a key on the DeepSeek platform and paste it into the DeepSeek key field in Settings. You can also put it in `app/local-keys.js` under `deepseek`, or set `DEEPSEEK_API_KEY` |
-| International, voice + screen in one | Gemini Live (Google AI Studio) | Create a Gemini key and paste it in Settings, or set `GEMINI_API_KEY` |
-| International, pay as you go | OpenRouter / OpenAI API / Vercel AI Gateway | Select the connection in Settings and paste your own key |
-| Other Chinese models | OpenAI-compatible API | Select **OpenAI-compatible API** in Settings and enter the provider's Base URL, model ID, and key (any Chat Completions-compatible model with image and tool support) |
-| Free, local | Ollama / MonstarX Studio | No key needed. Install a model locally and select it in Settings (see upstream `docs/local.md`) |
+| Type                                 | Recommended                                  | Where to get the key / setup steps                                                                                                                                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chinese, budget pick                 | **DeepSeek · V4.1 Flash** (`deepseek-flash`) | [DeepSeek Platform → API keys](https://platform.deepseek.com/api_keys): sign up/in → create an API key and copy it → choose **DeepSeek · V4.1 Flash** in Settings and paste (or set `DEEPSEEK_API_KEY`). Voice needs the Doubao key above.                                               |
+| International, voice + screen in one | **Gemini Live** (Google AI Studio)           | [Google AI Studio → API Keys](https://aistudio.google.com/app/apikey): sign in → Create API key → choose **Gemini Live · Google AI Studio** and paste (or set `GEMINI_API_KEY`). No Doubao key required.                                                                                 |
+| International, pay as you go         | OpenRouter                                   | [OpenRouter → Settings → Keys](https://openrouter.ai/settings/keys): Create Key (`sk-or-…`) → choose **OpenRouter API** or **Gemini Live · OpenRouter** in Settings and paste (or set `OPENROUTER_API_KEY`). Your account needs credit and the model must support images and tool calls. |
+| International, OpenAI                | OpenAI API · Realtime                        | [OpenAI → API keys](https://platform.openai.com/api-keys): Create new secret key → choose **OpenAI API · Realtime** in Settings and paste (or set `OPENAI_API_KEY`). Billed separately from ChatGPT; voice needs no Doubao key.                                                          |
+| International, gateway               | Vercel AI Gateway                            | [Vercel Dashboard → AI Gateway](https://vercel.com/dashboard/ai-gateway): open AI Gateway → API keys → Create Key → choose **Vercel AI Gateway** in Settings and paste (or set `AI_GATEWAY_API_KEY`).                                                                                    |
+| Other Chinese models                 | OpenAI-compatible API                        | Create a key in your provider's console and note its **Base URL** and **model ID** (it must accept images and tool calls). In Settings choose **OpenAI-compatible API** and fill them in.                                                                                                |
+| Free, local                          | Ollama / MonstarX Studio                     | [Download Ollama](https://ollama.com/download) → run `ollama pull qwen3-vl:2b-instruct` → choose Ollama in Settings; no key needed (MonstarX Studio also works; see upstream `docs/local.md`).                                                                                           |
 
-Cost tips: speech recognition and model usage are usually billed separately; check each provider's pricing. Screenshots are the main model cost, so OpenSkydive keeps only the latest screenshot and the last 2 turns of history per turn. For everyday use, start with an affordable Chinese model such as DeepSeek; consider Gemini Live when you need continuous real-time voice.
+Cost tips: speech recognition and model usage are usually billed separately; check each provider's pricing. Screenshots are the main model cost, so OpenSkydive keeps only the latest screenshot and the last 2 turns of history per turn. Start with an affordable Chinese model such as DeepSeek for Chinese use; for international users who want one key to cover voice and screen — or continuous real-time voice — start with Gemini Live.
 
-`app/local-keys.js` and the locally generated `app/app-directory.json` are ignored by `.gitignore`. Make sure `git status` doesn't include them before committing.
+`app/local-keys.js` and the locally generated `app/app-directory.json` are ignored by `.gitignore`; keys saved in Settings are encrypted in your local `preferences.json` and never enter the repo.
 
 ### Data locations
 
@@ -250,7 +318,7 @@ app/                   Electron main and renderer processes
   proper-nouns.js      Proper-noun catalog, hotwords, and corrections
   memory.js            Personal memory storage and extraction
   controls/            Control tree, click guard, and action verification
-test/                  Node tests (230)
+test/                  Node tests (231)
 scripts/               Launch, packaging checks, screenshots, and dev scripts
 assets/                App icon and tray icon
 docs/                  Upstream docs, translations, and demo assets
@@ -268,10 +336,10 @@ npm run smoke   # Electron smoke test
 
 OpenSkydive is a personal fork that drew inspiration from two pioneers and fused their ideas with engineering improvements:
 
-| Source | What it contributed | Relationship |
-| --- | --- | --- |
-| [OpenAI Skydive](https://openai.com/index/meet-skydive/) | The product idea and interaction model: voice + understanding the current screen + acting on the desktop directly | Concept only. **No code, models, or assets are used**, and this project is not affiliated with OpenAI |
-| [saadkamal/opensky](https://github.com/saadkamal/opensky) | The open-source desktop-control foundation: Electron floating bar, accessibility permissions, control mapping, local shortcuts, multi-provider support, and packaging | Modified from its code under the MIT License; the original copyright notice is kept in `LICENSE` |
+| Source                                                    | What it contributed                                                                                                                                                   | Relationship                                                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [OpenAI Skydive](https://openai.com/index/meet-skydive/)  | The product idea and interaction model: voice + understanding the current screen + acting on the desktop directly                                                     | Concept only. **No code, models, or assets are used**, and this project is not affiliated with OpenAI |
+| [saadkamal/opensky](https://github.com/saadkamal/opensky) | The open-source desktop-control foundation: Electron floating bar, accessibility permissions, control mapping, local shortcuts, multi-provider support, and packaging | Modified from its code under the MIT License; the original copyright notice is kept in `LICENSE`      |
 
 **What I specifically improved over upstream**
 

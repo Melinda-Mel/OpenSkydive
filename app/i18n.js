@@ -562,7 +562,8 @@ const chinese = {
   "DeepSeek V4.1 Flash understands the screen and executes actions. Voice runs on Doubao streaming ASR; only recognized text and screenshots go to DeepSeek. The local build has a built-in key.":
     "DeepSeek V4.1 Flash 负责理解屏幕并执行动作；语音走豆包流式识别，只有识别出的文字和屏幕截图会发给 DeepSeek。本本地版本已内置密钥。",
   "Connecting to DeepSeek…": "正在连接 DeepSeek…",
-  "Add your DeepSeek API key in Settings.": "请在设置中填写 DeepSeek 的 API Key。",
+  "Add your DeepSeek API key in Settings.":
+    "请在设置中填写 DeepSeek 的 API Key。",
   "Check your DeepSeek API key.": "请检查 DeepSeek API Key 是否正确。",
   "DeepSeek needs more credits.": "DeepSeek 余额不足，请充值后再试。",
   "DeepSeek rate limit reached. Try again shortly.":
@@ -595,8 +596,7 @@ const chinese = {
   Opacity: "透明度",
   "Collapse to edge": "贴边收起",
   Expand: "展开",
-  "Paused. You can take over manually.":
-    "已暂停自动操作，你可以直接手动接管。",
+  "Paused. You can take over manually.": "已暂停自动操作，你可以直接手动接管。",
   "Personal memory": "个人记忆",
   "Nothing remembered yet": "还没有记住任何内容",
   "Forget all": "忘记全部",
@@ -607,6 +607,21 @@ const chinese = {
   "The action was interrupted or could not be completed.":
     "操作被打断或无法完成。",
   "Drag to move OpenSkydive": "按住拖动 OpenSkydive",
+  "Doubao speech recognition key": "豆包语音识别密钥",
+  "Get a key ↗": "去获取密钥 ↗",
+  "Paste Doubao speech recognition API key": "粘贴豆包语音识别 API Key",
+  "Saved in your key store": "已加密保存在本机",
+  "Voice input uses Doubao streaming ASR.": "语音输入使用豆包流式语音识别。",
+  "DeepSeek needs a Doubao speech recognition key for voice input. Get one from Volcengine → Streaming Speech Recognition 2.0.":
+    "DeepSeek 模式的语音输入需要豆包语音识别 Key：到火山引擎开通「流式语音识别 2.0」并创建 API Key。",
+  "Optional for Gemini Live. If set, voice uses Doubao ASR; leave empty to use Gemini's built-in audio.":
+    "Gemini Live 可不填：留空直接用 Gemini 自带语音；填了则用豆包识别（中文应用名更准）。",
+  "Paste a Doubao speech recognition API key first.":
+    "请先粘贴豆包语音识别 API Key。",
+  "Enter a valid Doubao speech recognition API key.":
+    "请输入有效的豆包语音识别 API Key。",
+  "Unlock the system key store to save the speech key.":
+    "请先解锁系统钥匙串，才能保存语音识别密钥。",
 };
 function language(locale) {
   if (/^ko(?:[-_]|$)/i.test(locale || "")) return "ko";

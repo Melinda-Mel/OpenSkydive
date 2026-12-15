@@ -36,13 +36,19 @@ const corrections = [
   [/\b(?:muses)\b/gi, "Muse"],
   [/\bmuse\b/gi, "Muse"],
   [/(?:缪斯|謬斯|谬斯|米尤斯|米优斯|缪司)/gu, "Muse"],
-  [/\b(?:courtis|cortice|kortis|cortiz|courtes|courtez|qortis|cortiss?)\b/gi, "Cortis"],
+  [
+    /\b(?:courtis|cortice|kortis|cortiz|courtes|courtez|qortis|cortiss?)\b/gi,
+    "Cortis",
+  ],
   [/\bdeep\s+seek\b/gi, "DeepSeek"],
   [/\byou\s+tube\b/gi, "YouTube"],
   [/\bwork\s+buddy\b/gi, "WorkBuddy"],
   [/(?:非书|飞叔|飞输|非叔)/gu, "飞书"],
   // “引导弹窗/引导窗口” is often heard as “樱桃弹窗” or similar.
-  [/(?:樱桃|櫻桃|婴桃|缨桃|英桃|隐导|引道|迎岛)\s*(弹窗|弹框|窗口|窗)/gu, "引导$1"],
+  [
+    /(?:樱桃|櫻桃|婴桃|缨桃|英桃|隐导|引道|迎岛)\s*(弹窗|弹框|窗口|窗)/gu,
+    "引导$1",
+  ],
 ];
 
 function fixProperNouns(text) {
@@ -99,12 +105,12 @@ const PRIORITY_HOTWORDS = [
 // Common spoken names that are not present in Info.plist.
 const EXTRA_ALIASES = {
   capcut: ["剪映"],
-  "bilibili": ["B站", "bilibili"],
-  "哔哩哔哩": ["B站", "bilibili"],
-  "腾讯会议": ["腾讯会议"],
-  "网易云音乐": ["网易云"],
+  bilibili: ["B站", "bilibili"],
+  哔哩哔哩: ["B站", "bilibili"],
+  腾讯会议: ["腾讯会议"],
+  网易云音乐: ["网易云"],
   doubao: ["豆包", "Doubao"],
-  "豆包": ["豆包", "Doubao"],
+  豆包: ["豆包", "Doubao"],
   lark: ["飞书", "Lark"],
   wechat: ["微信", "WeChat"],
   "google chrome": ["谷歌浏览器", "Chrome浏览器"],
@@ -282,8 +288,7 @@ function scanAppDirectory({ roots = defaultRoots() } = {}) {
   for (const app of apps) {
     const extra =
       EXTRA_ALIASES[app.name.toLowerCase()] ||
-      (app.bundleId &&
-        EXTRA_ALIASES[String(app.bundleId).toLowerCase()]) ||
+      (app.bundleId && EXTRA_ALIASES[String(app.bundleId).toLowerCase()]) ||
       [];
     for (const raw of extra) {
       const alias = String(raw).trim();

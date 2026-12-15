@@ -18,7 +18,10 @@ function store() {
 
 test("memory keeps short facts, dedupes, persists and caps length", () => {
   const m = store();
-  assert.equal(m.add("用户常把消息应用 Muse 称作 Muse。"), "用户常把消息应用 Muse 称作 Muse");
+  assert.equal(
+    m.add("用户常把消息应用 Muse 称作 Muse。"),
+    "用户常把消息应用 Muse 称作 Muse",
+  );
   m.add("用户常把消息应用 Muse 称作 Muse");
   assert.equal(m.list().length, 1);
   m.add("sk-1234567890 secret");

@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld("sky", {
         "save",
         "settings",
         "savedKey",
+        "saveAsrKey",
+        "clearAsrKey",
         "uiLanguage",
         "checkUpdates",
         "automaticUpdates",

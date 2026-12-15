@@ -33,8 +33,7 @@ function encode(kind, payload, sequence, { last = false, json = false } = {}) {
   const gz = zlib.gzipSync(payload);
   const header = Buffer.alloc(sequence != null ? 12 : 8);
   header[0] = 0x11;
-  header[1] =
-    (kind << 4) | ((sequence != null ? 1 : 0) | (last ? 2 : 0));
+  header[1] = (kind << 4) | ((sequence != null ? 1 : 0) | (last ? 2 : 0));
   header[2] = (json ? 0x10 : 0) | 1; // gzip body
   if (sequence != null) {
     header.writeInt32BE(last ? -Math.abs(sequence) : sequence, 4);
@@ -163,12 +162,9 @@ class DoubaoAsr {
           },
         };
         ws.send(
-          encode(
-            1,
-            Buffer.from(JSON.stringify(setup)),
-            this.sequence++,
-            { json: true },
-          ),
+          encode(1, Buffer.from(JSON.stringify(setup)), this.sequence++, {
+            json: true,
+          }),
         );
         resolve();
       });

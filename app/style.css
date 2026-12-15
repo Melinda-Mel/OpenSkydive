@@ -50,12 +50,11 @@ footer,
 main:has(#settings[hidden]) {
   margin: 6px 8px 10px;
   border-radius: 24px;
-  background:
-    linear-gradient(
-      180deg,
-      light-dark(#fffffff2, #1b2230f5),
-      light-dark(#f5f8fddc, #141a25f2)
-    );
+  background: linear-gradient(
+    180deg,
+    light-dark(#fffffff2, #1b2230f5),
+    light-dark(#f5f8fddc, #141a25f2)
+  );
   border-color: light-dark(#ffffff, #ffffff14);
   box-shadow:
     0 12px 30px -14px #0f234745,
@@ -506,11 +505,18 @@ footer {
   font-size: 13px;
   color: var(--blue);
 }
-#getKey {
+#getKey,
+#asrGetKey {
   color: var(--blue);
   margin-top: 10px;
   padding: 0;
   font-size: 12px;
+}
+#asr input {
+  flex: 1;
+}
+#asrHint {
+  margin-top: 6px;
 }
 #login {
   color: var(--blue);
@@ -841,7 +847,6 @@ footer button {
 .langToggle:hover {
   color: var(--ink);
 }
-
 
 /* Failure feedback: plain-language reason plus one retry / manual takeover. */
 #feedback {

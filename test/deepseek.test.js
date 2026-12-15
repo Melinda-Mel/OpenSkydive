@@ -43,20 +43,24 @@ function makeClient(request, calls, errors = []) {
 test("DeepSeek streams only visible content and hides reasoning tokens", async () => {
   const calls = [];
   const errors = [];
-  const client = makeClient(async (url, options) => {
-    assert.equal(url, "https://api.deepseek.com/chat/completions");
-    const body = JSON.parse(options.body);
-    assert.equal(body.model, "deepseek-flash");
-    assert.equal(body.stream, true);
-    assert.equal(body.messages[0].role, "system");
-    const content = body.messages.at(-1).content;
-    assert.ok(content.some((part) => part.type === "image_url"));
-    return sse([
-      chunk({ reasoning_content: "internal plan > click send" }),
-      chunk({ content: "好的，" }),
-      chunk({ content: "已打开豆包。" }, "stop"),
-    ]);
-  }, calls, errors);
+  const client = makeClient(
+    async (url, options) => {
+      assert.equal(url, "https://api.deepseek.com/chat/completions");
+      const body = JSON.parse(options.body);
+      assert.equal(body.model, "deepseek-flash");
+      assert.equal(body.stream, true);
+      assert.equal(body.messages[0].role, "system");
+      const content = body.messages.at(-1).content;
+      assert.ok(content.some((part) => part.type === "image_url"));
+      return sse([
+        chunk({ reasoning_content: "internal plan > click send" }),
+        chunk({ content: "好的，" }),
+        chunk({ content: "已打开豆包。" }, "stop"),
+      ]);
+    },
+    calls,
+    errors,
+  );
   await client.ask("打开豆包");
   assert.deepEqual(errors, []);
   assert.ok(calls.some((c) => c.reply === "好的，"));
@@ -99,9 +103,7 @@ test("DeepSeek tool calls execute and send reasoning_content back with the resul
           ],
         },
       ]);
-    return sse([
-      chunk({ content: "已发送“我爱你”。" }, "stop"),
-    ]);
+    return sse([chunk({ content: "已发送“我爱你”。" }, "stop")]);
   }, calls);
   await client.ask("给 Muse 发我爱你");
   const steps = calls.find((c) => Array.isArray(c));
@@ -113,13 +115,19 @@ test("DeepSeek tool calls execute and send reasoning_content back with the resul
   assert.ok(assistant.tool_calls?.[0]?.id === "call-1");
   assert.ok(
     second.some(
-      (m) => m.role === "tool" && m.tool_call_id === "call-1" && m.content === "Executed",
+      (m) =>
+        m.role === "tool" &&
+        m.tool_call_id === "call-1" &&
+        m.content === "Executed",
     ),
   );
   assert.ok(
-    second.at(-1).content.some(
-      (p) => p.type === "text" && /Updated screen after your actions/.test(p.text),
-    ),
+    second
+      .at(-1)
+      .content.some(
+        (p) =>
+          p.type === "text" && /Updated screen after your actions/.test(p.text),
+      ),
   );
   assert.ok(calls.some((c) => c.done === "已发送“我爱你”。"));
 });
@@ -161,7 +169,11 @@ test("DeepSeek reports a failed action back to the model instead of closing the 
                       index: 0,
                       id: "call-9",
                       type: "function",
-                      function: { name: "desktop", arguments: '{"steps":[{"action":"click","x":300,"y":900}]}' },
+                      function: {
+                        name: "desktop",
+                        arguments:
+                          '{"steps":[{"action":"click","x":300,"y":900}]}',
+                      },
                     },
                   ],
                 },
@@ -183,10 +195,14 @@ test("DeepSeek reports a failed action back to the model instead of closing the 
 test("closed DeepSeek client ignores late requests and errors", async () => {
   let requests = 0;
   const errors = [];
-  const client = makeClient(async () => {
-    requests++;
-    return sse([chunk({ content: "late" }, "stop")]);
-  }, [], errors);
+  const client = makeClient(
+    async () => {
+      requests++;
+      return sse([chunk({ content: "late" }, "stop")]);
+    },
+    [],
+    errors,
+  );
   client.close();
   client.fail("late error");
   await client.ask("hello");
@@ -208,7 +224,10 @@ test("DeepSeek keeps only one screenshot in each request across tool rounds", as
               index: 0,
               id,
               type: "function",
-              function: { name: "desktop", arguments: '{"steps":[{"action":"click","x":500,"y":500}]}' },
+              function: {
+                name: "desktop",
+                arguments: '{"steps":[{"action":"click","x":500,"y":500}]}',
+              },
             },
           ],
         },

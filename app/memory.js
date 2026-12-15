@@ -43,7 +43,9 @@ class MemoryStore {
       this.items = list
         .map((entry) => {
           const text =
-            typeof entry === "string" ? cleanFact(entry) : cleanFact(entry?.text);
+            typeof entry === "string"
+              ? cleanFact(entry)
+              : cleanFact(entry?.text);
           return {
             text,
             at: typeof entry === "object" ? Number(entry?.at) || 0 : 0,

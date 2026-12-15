@@ -75,7 +75,8 @@ class DeepSeek {
   systemPrompt() {
     // Read personal memory on every request so newly learned facts apply
     // immediately, even inside a long-running voice session.
-    const memory = typeof this.memory === "function" ? this.memory() : this.memory;
+    const memory =
+      typeof this.memory === "function" ? this.memory() : this.memory;
     return [
       instructions,
       memory || "",
@@ -101,7 +102,8 @@ class DeepSeek {
     if (this.closed) return;
     this.turn?.abort();
     const turn = (this.turn = new AbortController());
-    const current = () => !this.closed && this.turn === turn && !turn.signal.aborted;
+    const current = () =>
+      !this.closed && this.turn === turn && !turn.signal.aborted;
     try {
       this.arm?.();
       this.prepare?.();

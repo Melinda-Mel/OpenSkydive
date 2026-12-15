@@ -299,9 +299,8 @@ function setCollapsedUi(on) {
   document.body.classList.toggle("collapsed", !!on);
   const button = $("collapse");
   if (!button) return;
-  button.title = button.getAttribute("aria-label") = tr(
-    on ? "Expand" : "Collapse to edge",
-  );
+  button.title = tr(on ? "Expand" : "Collapse to edge");
+  button.setAttribute("aria-label", button.title);
 }
 function expandIfCollapsed() {
   if (!document.body.classList.contains("collapsed")) return;
@@ -320,7 +319,8 @@ $("opacity").onclick = () => {
   const value = OPACITIES[opacityIndex];
   sky.send("barOpacity", value);
   const label = tr("Opacity") + " " + Math.round(value * 100) + "%";
-  $("opacity").title = $("opacity").getAttribute("aria-label") = label;
+  $("opacity").title = label;
+  $("opacity").setAttribute("aria-label", label);
 };
 function release() {
   version++;

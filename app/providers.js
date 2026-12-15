@@ -247,8 +247,31 @@ function routerModels(data) {
 function localKey(id) {
   return localKeys[id] || "";
 }
+// Doubao streaming ASR key: environment > key saved in Settings > local file.
+function asrKey(config, storage, env = process.env) {
+  if (env.DOUBAO_ASR_API_KEY) return env.DOUBAO_ASR_API_KEY;
+  const saved = config.doubaoAsrSecret;
+  if (saved && storage) {
+    try {
+      const value = storage.decryptString(Buffer.from(saved, "base64"));
+      if (value) return value;
+    } catch {
+      // Keychain entry unavailable or unreadable; fall back to local file.
+    }
+  }
+  return localKeys.doubaoAsr || "";
+}
+function asrStatus(config, env = process.env) {
+  return {
+    env: Boolean(env.DOUBAO_ASR_API_KEY),
+    saved: Boolean(config.doubaoAsrSecret),
+    local: Boolean(localKeys.doubaoAsr),
+  };
+}
 module.exports = {
   localKey,
+  asrKey,
+  asrStatus,
   availableKey,
   modelSettings,
   credentials,

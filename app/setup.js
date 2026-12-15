@@ -323,6 +323,31 @@ $("localVoice").onchange = () => {
   $("autoListen").checked = false;
   return checkChatSpeech();
 };
+function refreshAsr() {
+  const id = selected();
+  const usesAsr = id === "deepseek" || id === "gemini";
+  $("asr").hidden = !usesAsr;
+  if (!usesAsr) return;
+  const asr = prefs.asr || {};
+  $("asrKey").disabled = !!asr.env;
+  $("asrKey").placeholder = asr.env
+    ? tr("Using {variable}", { variable: "DOUBAO_ASR_API_KEY" })
+    : asr.saved
+      ? tr("Saved in your key store")
+      : tr("Paste Doubao speech recognition API key");
+  $("asrRemove").hidden = !asr.saved || !!asr.env;
+  $("asrGetKey").hidden = false;
+  $("asrHint").textContent =
+    id === "deepseek" && !asr.env && !asr.saved && !asr.local
+      ? tr(
+          "DeepSeek needs a Doubao speech recognition key for voice input. Get one from Volcengine → Streaming Speech Recognition 2.0.",
+        )
+      : asr.env || asr.saved || asr.local
+        ? tr("Voice input uses Doubao streaming ASR.")
+        : tr(
+            "Optional for Gemini Live. If set, voice uses Doubao ASR; leave empty to use Gemini's built-in audio.",
+          );
+}
 async function loadProvider(login = false, detect = false, refresh = false) {
   const ticket = ++generation;
   $("chooseSetup").disabled = login;
@@ -350,6 +375,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   warning();
   $("customBase").hidden = id !== "custom";
   $("api").hidden = !cred;
+  refreshAsr();
   $("plan").hidden = id !== "chatgpt";
   $("chatVoice").hidden = id !== "chatgpt";
   $("localPanel").hidden = !localProviders.includes(id) && !usesWhisper();
@@ -673,6 +699,33 @@ async function openSettings(saved, reconnect = false) {
 }
 $("back").onclick = closeSettings;
 $("gear").onclick = () => openSettings();
+$("asrGetKey").onclick = () =>
+  sky.invoke("getKey", "doubaoAsr").catch((e) => warning(message(e)));
+$("asrSave").onclick = async () => {
+  const key = $("asrKey").value.trim();
+  if (!key) {
+    warning(tr("Paste a Doubao speech recognition API key first."));
+    return;
+  }
+  try {
+    prefs = await sky.invoke("saveAsrKey", key);
+    $("asrKey").value = "";
+    warning();
+    refreshAsr();
+  } catch (e) {
+    warning(message(e));
+  }
+};
+$("asrRemove").onclick = async () => {
+  try {
+    prefs = await sky.invoke("clearAsrKey");
+    $("asrKey").value = "";
+    warning();
+    refreshAsr();
+  } catch (e) {
+    warning(message(e));
+  }
+};
 async function save(listen) {
   if (page === "Guide" || checking || $("save").disabled) return;
   const id = selected();

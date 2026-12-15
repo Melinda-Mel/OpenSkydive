@@ -47,6 +47,8 @@ const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const {
   localKey,
+  asrKey,
+  asrStatus,
   availableKey,
   modelSettings,
   credentials,
@@ -222,6 +224,7 @@ function settings() {
     shortcut,
     autoListen: !!config.autoListen,
     localVoice: !!config.localVoice,
+    asr: asrStatus(config),
     onboarded: !!config.onboarded,
     platform: process.platform,
     hypr: !!driver.hypr,
@@ -231,6 +234,31 @@ function settings() {
 ipcMain.handle("savedKey", (_, id) => {
   if (typeof id !== "string") return "";
   return readKey(id, config, safeStorage) || "";
+});
+ipcMain.handle("saveAsrKey", (_, key) => {
+  const value = typeof key === "string" ? key.trim() : "";
+  if (
+    value.length < 8 ||
+    value.length > 512 ||
+    /[\u0000-\u001f\u007f]/.test(value)
+  )
+    throw Error("Enter a valid Doubao speech recognition API key.");
+  if (!safeStorage.isEncryptionAvailable())
+    throw Error("Unlock the system key store to save the speech key.");
+  const next = {
+    ...config,
+    doubaoAsrSecret: safeStorage.encryptString(value).toString("base64"),
+  };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  return settings();
+});
+ipcMain.handle("clearAsrKey", () => {
+  const next = { ...config };
+  delete next.doubaoAsrSecret;
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  return settings();
 });
 function buildTrayMenu() {
   const facts = memory?.list() || [];
@@ -527,8 +555,7 @@ function stop(message = "") {
   status(message);
 }
 function listeningTip() {
-  return liveModels[provider()] ||
-    ["minicpm", "deepseek"].includes(provider())
+  return liveModels[provider()] || ["minicpm", "deepseek"].includes(provider())
     ? tr("OpenSkydive · Sharing screen and microphone")
     : tr("OpenSkydive · Listening");
 }
@@ -979,9 +1006,7 @@ async function execute(steps, localOnly) {
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
     let observed;
-    if (
-      !["label", "line", "box", "open", "quit", "record"].includes(a)
-    )
+    if (!["label", "line", "box", "open", "quit", "record"].includes(a))
       observed = await check();
     status(a.replaceAll("_", " ") + "…");
     if (!["move", "box", "line"].includes(a)) ui("action", stepLabel(s));
@@ -1265,7 +1290,7 @@ function connect() {
     prepare,
     provider: mode,
     asrKey: ["gemini", "deepseek"].includes(mode)
-      ? localKey("doubaoAsr")
+      ? asrKey(config, safeStorage)
       : "",
     hotwords: speechHotwords,
     model: modelSettings(config)[mode],
@@ -1349,6 +1374,10 @@ ipcMain.handle("localGuide", () =>
   ),
 );
 ipcMain.handle("getKey", (_, id) => {
+  if (id === "doubaoAsr")
+    return shell.openExternal(
+      "https://console.volcengine.com/speech/new/setting/apikeys",
+    );
   if (id === "deepseek")
     return shell.openExternal("https://platform.deepseek.com/api_keys");
   if (id === "vercel")
@@ -1473,10 +1502,10 @@ ipcMain.handle("voice", async (_, automatic = false) => {
           : provider() === "deepseek"
             ? tr("Connecting to DeepSeek…")
             : provider() === "openrouter"
-            ? tr("Preparing OpenRouter…")
-            : provider() === "minicpm"
-              ? tr("Loading MiniCPM Live…")
-              : tr("Checking local Whisper…"),
+              ? tr("Preparing OpenRouter…")
+              : provider() === "minicpm"
+                ? tr("Loading MiniCPM Live…")
+                : tr("Checking local Whisper…"),
     );
     await client.voiceReady();
   }
@@ -1632,7 +1661,9 @@ function discoverMacPrograms() {
   appDirectory = apps;
   appAliases = aliases;
   const addAlias = (key, full) => {
-    const id = String(key ?? "").trim().toLowerCase();
+    const id = String(key ?? "")
+      .trim()
+      .toLowerCase();
     if (!id || found[id] || aliases[id]) return;
     aliases[id] = [full, full];
   };
@@ -1658,11 +1689,7 @@ function discoverMacPrograms() {
     fs.mkdirSync(app.getPath("userData"), { recursive: true });
     fs.writeFileSync(
       path.join(app.getPath("userData"), "app-directory.json"),
-      JSON.stringify(
-        { generatedAt: new Date().toISOString(), apps },
-        null,
-        2,
-      ),
+      JSON.stringify({ generatedAt: new Date().toISOString(), apps }, null, 2),
     );
   } catch (e) {
     console.warn("Could not save app directory.", e);
