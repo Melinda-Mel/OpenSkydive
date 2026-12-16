@@ -56,6 +56,7 @@ OpenAI 的 **ChatGPT Skydive** 演示非常惊艳，但首发开放范围有限�
 </tr>
 </table>
 
+- **快**：流式听写按句触发、模型不做隐藏思考、每轮只带一张最新截图，多步任务一步接一步不空等。
 - **悬浮对话条**：微信式双向气泡，用户消息在右、OSD 回复在左，只显示最新 4 条；支持拖动、透明度循环（100% / 86% / 72%）和贴边收起为迷你胶囊。
 - **语音识别**：接入豆包流式 ASR（火山引擎），自带本机所有应用名称的专有名词目录与约 100 token 热词，支持常见误听纠正（如音乐类应用、引导弹窗）。
 - **看屏执行**：默认使用 DeepSeek 视觉模型（`deepseek-flash`），截图 + 控件树联合定位；每轮只保留最新截图、只回传最近 2 轮历史，控制 token 消耗。
@@ -63,6 +64,19 @@ OpenAI 的 **ChatGPT Skydive** 演示非常惊艳，但首发开放范围有限�
 - **应用别名**：启动时扫描 `/Applications`、`~/Applications` 等目录，支持中英文别名打开或退出应用；包含少量个人化约定（如 “Music” 听错时打开 Muse、“淘宝”误听映射为豆包）。
 - **个人记忆**：`memory.json` 保存最多 10 条简短偏好，每轮自动从对话提取，也可说“记住……”直接写入；点 × 开新对话后仍保留。
 - **流式反馈**：实时展示听到的话、执行步骤、回复内容和失败原因，不把模型思考过程写进气泡。
+
+### 速度：为什么比通用 CUA / Computer Use 更跟手
+
+通用的 CUA / Computer Use 驱动每走一步大致是：截整屏 → 交给模型思考 → 模型给出像素坐标 → 点击 → 再截屏确认。多步任务要把这套循环重复很多遍，慢在两处：每一步都要重新「想」一遍，每一步都要传一整张图。OpenSkydive 把这条链路拆开，逐段砍时间：
+
+- **流式听写，按句出手**：豆包流式识别走常驻 WebSocket，音频 200 ms 一包实时上传；你还在说，文字已经实时出现在悬浮条上；句尾停顿约 0.5 秒定句（VAD `end_window_size: 500`）并立刻交给模型，不用等固定的长静音超时。说多句时按句执行；中途改口会立刻中止上一轮，改按你最新那句做。
+- **模型不「多想」**：默认 `reasoning_effort: "none"`，直接给出动作或回复，不先花几秒写隐藏推理；回复照旧逐字流式出现。
+- **每轮只带一张最新截图**：动作后旧截图在发请求前会被替换成一行占位说明，历史只留最近 2 轮；同样任务实测 prompt 从约 4300 token 降到约 1050，首字更快、多步任务更快。
+- **点哪里由本地控件树决定，不靠模型猜坐标**：控件守卫把点击吸附到最近的小控件中心（如弹窗右上角 ×），trusted 模式下动作后的确认从 4 次 × 130 ms 缩到 2 次 × 95 ms，也不再重扫整页做控制校验。
+- **打开应用等到真正到前台**：每 70 ms 检查一次，应用一到前台再留 200 ms 给首帧就继续，不会截到旧窗口或白等。
+- **少返工**：本机应用名做成热词并纠正误听，「Muse 听成 Music」这类问题第一句就改对，不用来回确认重说。
+
+**一句话：通用方案是「说一句、等它想、看它点」；OpenSkydive 是话还在说字就在出、句尾半秒定句、模型零思考直接给步骤、点击由本地守卫落点。** 实际总耗时会随所选模型和网络变化——换更远的海外模型或打开推理都会变慢。
 
 ### 下载安装
 
@@ -232,6 +246,7 @@ OpenAI's **ChatGPT Skydive** is impressive, but its initial rollout is limited: 
 </tr>
 </table>
 
+- **Fast**: streaming dictation fires sentence by sentence, the model skips hidden reasoning, and each round carries only the newest screenshot — multi-step tasks don't sit idle between clicks.
 - **Floating chat bar**: WeChat-style two-way bubbles with your messages on the right and OSD replies on the left, keeping only the latest 4 items. It supports dragging, cycling opacity (100% / 86% / 72%), and collapsing into a mini capsule at the screen edge.
 - **Speech recognition**: Doubao streaming ASR (Volcengine) with a proper-noun catalog scanned from locally installed apps and a ~100-token hotword list, plus fixes for common mishearings such as music-app names and the onboarding dialog.
 - **Screen reading & execution**: Uses a DeepSeek vision model by default (`deepseek-flash`) with screenshots and the accessibility control tree. Each turn keeps only the latest screenshot and the last 2 turns of history to keep token usage low.
@@ -239,6 +254,19 @@ OpenAI's **ChatGPT Skydive** is impressive, but its initial rollout is limited: 
 - **App aliases**: On launch it scans `/Applications`, `~/Applications`, and other folders so you can open or quit apps by Chinese or English aliases. It includes a few personal conventions (for example, "Music" heard when meaning "Muse", or "Taobao" mapped to Doubao).
 - **Personal memory**: `memory.json` stores up to 10 short preferences. They are extracted from conversations after each turn, or saved immediately when you say "remember…". Memory survives starting a new conversation with ×.
 - **Streaming feedback**: Shows what was heard, each action step, the reply, and failure reasons in real time without showing the model's internal reasoning in bubbles.
+
+### Speed: why it feels faster than generic CUA / Computer Use loops
+
+A typical CUA / Computer Use driver runs each step roughly like this: capture the full screen → let the model think → model outputs pixel coordinates → click → capture again to confirm. Multi-step tasks repeat that loop many times, and it's slow in two places: every step thinks from scratch, and every step uploads a fresh full screenshot. OpenSkydive breaks the chain apart and cuts time at each link:
+
+- **Streaming dictation, fired sentence by sentence**: Doubao streaming ASR runs over a persistent WebSocket with audio uploaded in 200 ms packets. While you're still speaking, words already appear live in the floating bar; about 0.5 s of sentence-final silence triggers the final text (VAD `end_window_size: 500`) and it goes straight to the model — no fixed long silence timeout. Multi-sentence requests run per sentence, and if you change your mind mid-way the previous turn is aborted immediately in favor of your latest sentence.
+- **The model doesn't overthink**: default `reasoning_effort: "none"` — it returns the action or reply directly instead of spending seconds on hidden reasoning; replies still stream token by token.
+- **One screenshot per round**: after an action, older screenshots are replaced with a one-line placeholder before the request is sent, and history keeps only the last 2 turns. On the same task, the measured prompt dropped from about 4,300 tokens to about 1,050 — faster first token and faster multi-step runs.
+- **Local control tree decides where to click, not the model guessing pixels**: the control guard snaps the click to the center of the nearest small control (like the × in a dialog corner). In trusted mode, post-action confirmation drops from 4 × 130 ms to 2 × 95 ms, and the full-page control recheck is skipped.
+- **App launch waits until the app is actually frontmost**: checked every 70 ms, then just 200 ms for the first frame before continuing — no screenshot of the old window and no wasted wait.
+- **Less rework**: installed app names become hotwords with mishearing fixes, so issues like "Muse heard as Music" are corrected on the first sentence instead of being re-confirmed back and forth.
+
+**In one line: a generic loop is "speak, wait for it to think, watch it click"; OpenSkydive shows words while you're still speaking, finalizes ~0.5 s after you stop, sends the model straight to an action with zero reasoning, and lets the local guard land the click.** Real-world timing still depends on your chosen model and network — farther overseas models or enabling reasoning will slow it down.
 
 ### Download
 
