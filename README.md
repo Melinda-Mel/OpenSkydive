@@ -1,8 +1,23 @@
-# OpenSkydive
+<h1 align="center">OpenSkydive</h1>
 
-**说句话，Mac 自己动手 | Just say it, and your Mac does it.**
+<p align="center"><b>说句话，Mac 自己动手 | Just say it, and your Mac does it.</b></p>
 
-开源 macOS 语音桌面助手：豆包听懂中文，DeepSeek 看懂屏幕，替你开应用、点按钮、填内容，还能记住你的习惯。
+<p align="center">ChatGPT Skydive 的开源平替：豆包听懂中文，DeepSeek 看懂屏幕，替你开应用、点按钮、填内容，还能记住你的习惯。<br>
+An open-source ChatGPT Skydive alternative for macOS: streaming speech in, screen-aware actions out.</p>
+
+<p align="center">
+  <a href="https://github.com/Melinda-Mel/OpenSkydive/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Melinda-Mel/OpenSkydive?label=release"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="macOS Apple Silicon" src="https://img.shields.io/badge/macOS-Apple%20Silicon-black.svg">
+  <img alt="No subscription" src="https://img.shields.io/badge/subscription-none-brightgreen.svg">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Melinda-Mel/OpenSkydive/releases/latest"><b>⬇ 下载安装 · Download</b></a> ·
+  <a href="#快速开始macos">快速开始 · Quick start</a> ·
+  <a href="#功能亮点">功能 · Features</a> ·
+  无需订阅，自备 Key 或本地模型 · BYO key or local models
+</p>
 
 <p align="center">
   <img src="docs/opensdive/hero.png" alt="OpenSkydive：悬浮对话条、豆包语音、DeepSeek 看屏" width="100%">
